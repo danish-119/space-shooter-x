@@ -58,6 +58,13 @@ public final class Screenshots {
         shot("09-achievements", () -> new AchievementsScreen(app), 40);
         shot("10-records", () -> new RecordsScreen(app), 40);
         shot("11-manual", () -> new ManualScreen(app), 40);
+        app.screens().set(new ManualScreen(app));
+        for (int i = 0; i < 4; i++) { // E = next tab, four times to reach CREDITS
+            app.input().inject(java.awt.event.KeyEvent.VK_E, true); app.step();
+            app.input().inject(java.awt.event.KeyEvent.VK_E, false); app.step();
+        }
+        for (int i = 0; i < 40; i++) { app.step(); Thread.sleep(4); }
+        save("11c-credits");
         LoadingScreen ls = new LoadingScreen(app, StageDef.get(9));
         app.screens().set(ls);
         for (int i = 0; i < 70; i++) { app.step(); Thread.sleep(4); }
