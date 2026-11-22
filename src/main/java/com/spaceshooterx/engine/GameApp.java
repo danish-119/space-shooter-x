@@ -37,6 +37,8 @@ public final class GameApp {
     private Canvas canvas;
     private volatile boolean running;
     private volatile boolean rebuilding;
+    /** Held while presenting a frame and while the window is rebuilt, so the two can never overlap. */
+    private final Object renderLock = new Object();
     private Rectangle windowedBounds;
 
     private double fps;
@@ -102,6 +104,7 @@ public final class GameApp {
         quitRequested = true;
         if (headless) return;
         running = false;
+        input.pad().stopRumble();
         saveAll();
         SoundManager.shutdown();
         if (frame != null) frame.dispose();
@@ -115,7 +118,8 @@ public final class GameApp {
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) { quit(); }
-            @Override public void windowDeactivated(WindowEvent e) { input.releaseAll(); screens.focusLost(); }
+            @Override public void windowActivated(WindowEvent e) { input.setWindowFocused(true); }
+            @Override public void windowDeactivated(WindowEvent e) { input.setWindowFocused(false); input.releaseAll(); screens.focusLost(); }
             @Override public void windowIconified(WindowEvent e) { input.releaseAll(); screens.focusLost(); }
         });
         frame.setIconImages(List.of(Assets.emblem(16, false).frames[0], Assets.emblem(32, false).frames[0],
@@ -164,15 +168,19 @@ public final class GameApp {
         settings.save();
         if (frame == null) return;
         SwingUtilities.invokeLater(() -> {
-            rebuilding = true;
-            try {
-                applyFullscreen(on);
-                frame.setVisible(true);
-                canvas.createBufferStrategy(2);
-                canvas.requestFocus();
-            } finally {
-                rebuilding = false;
+            synchronized (renderLock) {
+                rebuilding = true;
+                try {
+                    applyFullscreen(on);
+                    frame.setVisible(true);
+                    canvas.createBufferStrategy(2);
+                } catch (RuntimeException e) {
+                    System.err.println("[window] fullscreen switch failed: " + e);
+                } finally {
+                    rebuilding = false;
+                }
             }
+            canvas.requestFocus();
         });
     }
 
@@ -197,6 +205,17 @@ public final class GameApp {
 
     // ------------------------------------------------------------------ loop
 
+    private void padEvents() {
+        int ev = input.pad().event();
+        if (ev > 0) {
+            screens.toast("CONTROLLER CONNECTED", "Ready for launch", "gamepad", Theme.GREEN);
+            input.rumble(0.35, 0.35, 0.2);
+        } else if (ev < 0) {
+            screens.toast("CONTROLLER DISCONNECTED", "Game paused", "gamepad", Theme.AMBER);
+            screens.focusLost(); // pauses a running mission
+        }
+    }
+
     private void loop() {
         final long tick = 1_000_000_000L / GameConfig.TICKS_PER_SECOND;
         long next = System.nanoTime();
@@ -210,6 +229,7 @@ public final class GameApp {
             while (now >= next && steps < 4) {
                 try {
                     input.poll();
+                    padEvents();
                     screens.update(GameConfig.DT);
                 } catch (Throwable t) {
                     handleCrash(t);
@@ -222,7 +242,11 @@ public final class GameApp {
             boolean drawThisTick = !settings.fps30 || (tickCount & 1) == 0 || steps > 1;
             if (steps > 0 && !rebuilding && drawThisTick) {
                 long r0 = System.nanoTime();
-                render();
+                try {
+                    render();
+                } catch (Throwable t) {
+                    handleCrash(t); // never let a rendering hiccup kill the loop
+                }
                 frameMs = frameMs * 0.9 + (System.nanoTime() - r0) / 1e6 * 0.1;
                 frames++;
             }
@@ -250,8 +274,15 @@ public final class GameApp {
     }
 
     private void render() {
+        synchronized (renderLock) {
+            if (rebuilding) return;
+            renderLocked();
+        }
+    }
+
+    private void renderLocked() {
         BufferStrategy bs = canvas.getBufferStrategy();
-        if (bs == null) return;
+        if (bs == null || !canvas.isDisplayable()) return;
         int cw = canvas.getWidth(), ch = canvas.getHeight();
         if (cw <= 0 || ch <= 0) return;
         double scale = Math.min(cw / (double) GameConfig.WIDTH, ch / (double) GameConfig.HEIGHT);
@@ -275,8 +306,12 @@ public final class GameApp {
                 bs.show();
             } while (bs.contentsLost());
             Toolkit.getDefaultToolkit().sync();
-        } catch (IllegalStateException e) {
-            // buffer strategy was being recreated (fullscreen toggle); skip this frame
+        } catch (IllegalStateException | NullPointerException e) {
+            // the buffer strategy was invalidated (window rebuilt, display change): recreate it next frame
+            try {
+                if (canvas.isDisplayable()) canvas.createBufferStrategy(2);
+            } catch (RuntimeException ignored) {
+            }
         }
     }
 

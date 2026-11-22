@@ -234,6 +234,12 @@ public final class Controls {
                 if (contains(in.mouseX(), in.mouseY())) hoverSlot = in.mouseX() >= slotX(1) ? 1 : 0;
                 return false;
             }
+            if (in.padPressed(com.spaceshooterx.engine.Gamepad.B | com.spaceshooterx.engine.Gamepad.START)) {
+                slot = -1; // controller can't type keys: B cancels rebinding
+                SoundManager.play(Sfx.UI_BACK);
+                in.consume();
+                return true;
+            }
             int k = in.firstPressedKey();
             if (k == KeyEvent.VK_UNDEFINED) return true;
             if (k == KeyEvent.VK_ESCAPE && action != Action.PAUSE) {

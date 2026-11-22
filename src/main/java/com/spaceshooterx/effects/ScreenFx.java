@@ -24,7 +24,14 @@ public final class ScreenFx {
 
     public void setSettings(Settings s) { settings = s; }
 
-    public void shake(double amount) { trauma = Math.min(1, trauma + amount); }
+    public void shake(double amount) {
+        trauma = Math.min(1, trauma + amount);
+        // every camera impact is also felt through the controller (no-op without a pad)
+        if (amount >= 0.1) {
+            var app = com.spaceshooterx.engine.GameApp.get();
+            if (app != null) app.input().rumble(Math.min(1, amount * 1.1), Math.min(1, amount * 0.7), 0.12 + amount * 0.35);
+        }
+    }
 
     public void flash(Color c, double amount) {
         double cap = settings != null && settings.reduceFlashes ? 0.12 : 0.55;

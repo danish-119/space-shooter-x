@@ -27,6 +27,16 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
     private boolean usingKeyboard;
     private Settings settings;
     private boolean typedChar;
+    private boolean usingPad;
+    private boolean padConsumed;
+    private volatile boolean windowFocused = true;
+    private final Gamepad pad = new Gamepad();
+    private static final double NAV_DELAY = 0.38, NAV_REPEAT = 0.11;
+    private final double[] navHeld = new double[4];
+    private final boolean[] navPulse = new boolean[4];
+    private static final int[] NAV_MASK = {
+        Gamepad.DPAD_UP | Gamepad.STICK_UP, Gamepad.DPAD_DOWN | Gamepad.STICK_DOWN,
+        Gamepad.DPAD_LEFT | Gamepad.STICK_LEFT, Gamepad.DPAD_RIGHT | Gamepad.STICK_RIGHT };
 
     /** Maps window pixels to virtual coordinates (set by the window every frame). */
     private volatile double mapScale = 1, mapOffX = 0, mapOffY = 0;
@@ -52,6 +62,8 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
         mouseMoved = false;
         wheel = 0;
         firstPressedKey = KeyEvent.VK_UNDEFINED;
+        padConsumed = false;
+        pollPad();
         Ev e;
         while ((e = queue.poll()) != null) {
             switch (e.type) {
@@ -63,6 +75,7 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
                         }
                         down[e.code] = true;
                         usingKeyboard = true;
+                        usingPad = false;
                     }
                 }
                 case KEY_UP -> {
@@ -77,6 +90,7 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
                     mouseDown[b] = true;
                     mouseX = e.x; mouseY = e.y;
                     usingKeyboard = false;
+                    usingPad = false;
                 }
                 case M_UP -> {
                     int b = Math.min(3, e.code);
@@ -88,6 +102,7 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
                     if (Math.abs(e.x - mouseX) + Math.abs(e.y - mouseY) > 0.5) {
                         mouseMoved = true;
                         usingKeyboard = false;
+                        usingPad = false;
                     }
                     mouseX = e.x; mouseY = e.y;
                 }
@@ -95,6 +110,77 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
                 default -> { }
             }
         }
+    }
+
+    private void pollPad() {
+        if (settings != null) pad.setVibrationEnabled(settings.vibration);
+        pad.poll(com.spaceshooterx.core.GameConfig.DT);
+        if (!windowFocused) {
+            java.util.Arrays.fill(navPulse, false);
+            return;
+        }
+        for (int i = 0; i < 4; i++) {
+            navPulse[i] = false;
+            if (pad.down(NAV_MASK[i])) {
+                double before = navHeld[i];
+                navHeld[i] += com.spaceshooterx.core.GameConfig.DT;
+                if (before == 0) navPulse[i] = true;
+                else if (navHeld[i] >= NAV_DELAY && Math.floor((navHeld[i] - NAV_DELAY) / NAV_REPEAT) != Math.floor((before - NAV_DELAY) / NAV_REPEAT)) navPulse[i] = true;
+            } else {
+                navHeld[i] = 0;
+            }
+        }
+        if (pad.anyPressed()) {
+            usingPad = true;
+            usingKeyboard = true; // menus show the focus highlight exactly as for keyboard play
+        }
+    }
+
+    /** Called by the window: controller input is ignored while another application has focus. */
+    public void setWindowFocused(boolean f) {
+        windowFocused = f;
+        if (!f) pad.stopRumble();
+    }
+
+    public Gamepad pad() { return pad; }
+
+    /** True while the player's most recent input came from a controller (UI shows controller prompts). */
+    public boolean usingPad() { return usingPad; }
+
+    /** Controller-only press, ignored while the window is in the background. */
+    public boolean padPressed(int mask) { return windowFocused && !padConsumed && pad.pressed(mask); }
+
+    public boolean padDown(int mask) { return windowFocused && pad.down(mask); }
+
+    /** Any key, click or controller button pressed this tick. */
+    public boolean anyPressed() { return firstPressedKey != KeyEvent.VK_UNDEFINED || clicked() || (windowFocused && !padConsumed && pad.anyPressed()); }
+
+    /** Analog left-stick movement (screen space, length 0..1); zero when no controller is in use. */
+    public double moveX() { return windowFocused ? pad.leftX() : 0; }
+    public double moveY() { return windowFocused ? pad.leftY() : 0; }
+
+    /** Vibrates the controller if one is connected and vibration is enabled. */
+    public void rumble(double low, double high, double seconds) { if (windowFocused) pad.rumble(low, high, seconds); }
+
+    /** Label to show for an action: the controller button while using a pad, otherwise the first bound key. */
+    public String prompt(Action a) {
+        if (usingPad) return a.padLabel;
+        int[] k = settings.keys(a);
+        return Action.keyName(k[0] != KeyEvent.VK_UNDEFINED ? k[0] : k[1]).toUpperCase();
+    }
+
+    /** Translates keyboard footer hints into controller buttons while a pad is in use. */
+    public String hint(String keyboardLabel) {
+        if (!usingPad) return keyboardLabel;
+        return switch (keyboardLabel) {
+            case "ARROWS", "ARROWS / WASD", "WASD" -> "D-PAD";
+            case "ENTER", "SPACE", "ENTER / SPACE" -> "A";
+            case "ESC", "BACKSPACE" -> "B";
+            case "Q / E" -> "LB / RB";
+            case "Q" -> "LB";
+            case "E" -> "RB";
+            default -> keyboardLabel;
+        };
     }
 
     /** Forgets all held keys (e.g. when the window loses focus) so ships do not keep drifting. */
@@ -106,6 +192,8 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
     /** Clears this tick's presses so a handled click/key does not also reach another widget. */
     public void consume() {
         java.util.Arrays.fill(pressed, false);
+        java.util.Arrays.fill(navPulse, false);
+        padConsumed = true;
         java.util.Arrays.fill(mousePressed, false);
         firstPressedKey = KeyEvent.VK_UNDEFINED;
     }
@@ -119,23 +207,23 @@ public final class Input implements KeyListener, MouseListener, MouseMotionListe
 
     public boolean down(Action a) {
         int[] k = settings.keys(a);
-        return isDown(k[0]) || isDown(k[1]);
+        return isDown(k[0]) || isDown(k[1]) || padDown(a.padMask);
     }
 
     public boolean pressed(Action a) {
         int[] k = settings.keys(a);
-        return pressed(k[0]) || pressed(k[1]);
+        return pressed(k[0]) || pressed(k[1]) || padPressed(a.padMask);
     }
 
     // menu navigation (fixed keys so menus always work regardless of bindings)
-    public boolean navUp() { return pressed(KeyEvent.VK_UP) || pressed(KeyEvent.VK_W); }
-    public boolean navDown() { return pressed(KeyEvent.VK_DOWN) || pressed(KeyEvent.VK_S); }
-    public boolean navLeft() { return pressed(KeyEvent.VK_LEFT) || pressed(KeyEvent.VK_A); }
-    public boolean navRight() { return pressed(KeyEvent.VK_RIGHT) || pressed(KeyEvent.VK_D); }
-    public boolean confirm() { return pressed(KeyEvent.VK_ENTER) || pressed(KeyEvent.VK_SPACE); }
-    public boolean back() { return pressed(KeyEvent.VK_ESCAPE) || pressed(KeyEvent.VK_BACK_SPACE); }
-    public boolean tabNext() { return pressed(KeyEvent.VK_E) || pressed(KeyEvent.VK_PAGE_DOWN) || pressed(KeyEvent.VK_TAB); }
-    public boolean tabPrev() { return pressed(KeyEvent.VK_Q) || pressed(KeyEvent.VK_PAGE_UP); }
+    public boolean navUp() { return pressed(KeyEvent.VK_UP) || pressed(KeyEvent.VK_W) || navPulse[0]; }
+    public boolean navDown() { return pressed(KeyEvent.VK_DOWN) || pressed(KeyEvent.VK_S) || navPulse[1]; }
+    public boolean navLeft() { return pressed(KeyEvent.VK_LEFT) || pressed(KeyEvent.VK_A) || navPulse[2]; }
+    public boolean navRight() { return pressed(KeyEvent.VK_RIGHT) || pressed(KeyEvent.VK_D) || navPulse[3]; }
+    public boolean confirm() { return pressed(KeyEvent.VK_ENTER) || pressed(KeyEvent.VK_SPACE) || padPressed(Gamepad.A); }
+    public boolean back() { return pressed(KeyEvent.VK_ESCAPE) || pressed(KeyEvent.VK_BACK_SPACE) || padPressed(Gamepad.B); }
+    public boolean tabNext() { return pressed(KeyEvent.VK_E) || pressed(KeyEvent.VK_PAGE_DOWN) || pressed(KeyEvent.VK_TAB) || padPressed(Gamepad.RB); }
+    public boolean tabPrev() { return pressed(KeyEvent.VK_Q) || pressed(KeyEvent.VK_PAGE_UP) || padPressed(Gamepad.LB); }
 
     // ------------------------------------------------------------------ mouse (virtual coordinates)
 

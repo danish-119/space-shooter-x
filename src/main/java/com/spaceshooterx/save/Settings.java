@@ -29,6 +29,15 @@ public final class Settings {
     public double musicVolume = 0.6;
     public double sfxVolume = 0.85;
     public boolean fullscreen = false;
+
+    public enum Renderer {
+        OPENGL("Accelerated (OpenGL)"), DEFAULT("Compatibility");
+        public final String label;
+        Renderer(String label) { this.label = label; }
+    }
+
+    /** Graphics pipeline, applied at the next launch. */
+    public Renderer renderer = Renderer.OPENGL;
     /** Render at 30 fps (simulation stays at 60 Hz) for low-end laptops and battery saving. */
     public boolean fps30 = false;
     /** Set once the game has measured performance and picked a quality level automatically. */
@@ -40,6 +49,8 @@ public final class Settings {
     public boolean damageNumbers = true;
     public boolean autoFire = false;
     public boolean mouseControl = false;
+    /** Controller rumble on hits, bombs and explosions. */
+    public boolean vibration = true;
     public boolean highContrastBullets = false;
     public Difficulty difficulty = Difficulty.PILOT;
     private final Map<Action, int[]> bindings = new EnumMap<>(Action.class);
@@ -69,6 +80,7 @@ public final class Settings {
         s.musicVolume = clamp01(Storage.getDouble(p, "musicVolume", s.musicVolume));
         s.sfxVolume = clamp01(Storage.getDouble(p, "sfxVolume", s.sfxVolume));
         s.fullscreen = Storage.getBool(p, "fullscreen", s.fullscreen);
+        s.renderer = parse(Renderer.class, p.getProperty("renderer"), s.renderer);
         s.fps30 = Storage.getBool(p, "fps30", s.fps30);
         s.qualityAutoChecked = Storage.getBool(p, "qualityAutoChecked", s.qualityAutoChecked);
         s.quality = parse(Quality.class, p.getProperty("quality"), s.quality);
@@ -78,6 +90,7 @@ public final class Settings {
         s.damageNumbers = Storage.getBool(p, "damageNumbers", s.damageNumbers);
         s.autoFire = Storage.getBool(p, "autoFire", s.autoFire);
         s.mouseControl = Storage.getBool(p, "mouseControl", s.mouseControl);
+        s.vibration = Storage.getBool(p, "vibration", s.vibration);
         s.highContrastBullets = Storage.getBool(p, "highContrastBullets", s.highContrastBullets);
         s.difficulty = Difficulty.byId(p.getProperty("difficulty", "PILOT"));
         for (Action a : Action.values()) {
@@ -97,6 +110,7 @@ public final class Settings {
         p.setProperty("musicVolume", String.valueOf(musicVolume));
         p.setProperty("sfxVolume", String.valueOf(sfxVolume));
         p.setProperty("fullscreen", String.valueOf(fullscreen));
+        p.setProperty("renderer", renderer.name());
         p.setProperty("fps30", String.valueOf(fps30));
         p.setProperty("qualityAutoChecked", String.valueOf(qualityAutoChecked));
         p.setProperty("quality", quality.name());
@@ -106,6 +120,7 @@ public final class Settings {
         p.setProperty("damageNumbers", String.valueOf(damageNumbers));
         p.setProperty("autoFire", String.valueOf(autoFire));
         p.setProperty("mouseControl", String.valueOf(mouseControl));
+        p.setProperty("vibration", String.valueOf(vibration));
         p.setProperty("highContrastBullets", String.valueOf(highContrastBullets));
         p.setProperty("difficulty", difficulty.name());
         bindings.forEach((a, k) -> {

@@ -71,7 +71,10 @@ public final class TabBar {
         g.fillRect((int) (ux + 16), (int) (y + h - 3), (int) (tabW - 32), 3);
         g.setColor(Theme.a(Theme.CYAN, 0.25));
         g.fillRect((int) (ux + 8), (int) (y + h - 8), (int) (tabW - 16), 8);
-        Draw.keycap(g, "Q", x - 34, y + h / 2, 22);
-        Draw.keycap(g, "E", x + tabW * labels.length + 12, y + h / 2, 22);
+        boolean pad = com.spaceshooterx.engine.GameApp.get() != null && com.spaceshooterx.engine.GameApp.get().input().usingPad();
+        String l = pad ? "LB" : "Q", r = pad ? "RB" : "E";
+        double lw = Draw.keycapWidth(g, l, 22);
+        Draw.keycap(g, l, x - 12 - lw, y + h / 2, 22);
+        Draw.keycap(g, r, x + tabW * labels.length + 12, y + h / 2, 22);
     }
 }

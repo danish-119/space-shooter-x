@@ -88,7 +88,15 @@ public final class Player {
             if (in.down(Action.UP)) ty -= 1;
             if (in.down(Action.DOWN)) ty += 1;
             double len = Math.hypot(tx, ty);
-            if (len > 0) { tx = tx / len * speed; ty = ty / len * speed; }
+            double ax = in.moveX(), ay = in.moveY(), alen = Math.hypot(ax, ay);
+            if (alen > 0 && in.usingPad()) {
+                // analog stick: speed follows how far the stick is pushed
+                tx = ax * speed;
+                ty = ay * speed;
+            } else if (len > 0) {
+                tx = tx / len * speed;
+                ty = ty / len * speed;
+            }
         }
         if (dash > 0) {
             dash -= dt;
