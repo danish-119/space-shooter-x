@@ -118,6 +118,9 @@ public abstract class MenuScreen extends Screen {
 
     public static void renderBackdrop(Graphics2D g, com.spaceshooterx.save.Settings.Quality q) {
         backdrop().render(g, q);
+        // calm the nebula down so panels and text read clearly on every menu screen
+        g.setColor(Theme.a(Theme.BG, 0.32));
+        g.fillRect(0, 0, W, H);
         // vignette + subtle scanline grid for the "tactical display" feel (the full-screen alpha blend is
         // too expensive for the software renderer, so it is dropped there)
         if (Images.accelerated() || GraphicsEnvironment.isHeadless()) g.drawImage(vignette(), 0, 0, W, H, null);

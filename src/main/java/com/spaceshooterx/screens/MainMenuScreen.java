@@ -72,8 +72,24 @@ public final class MainMenuScreen extends MenuScreen {
         return new String[] { "ARROWS", "Navigate", "ENTER", "Select", "F11", "Fullscreen" };
     }
 
+    private static java.awt.image.BufferedImage scrim;
+
+    /** Dark gradient behind the logo and menu column so the text stays readable over the bright nebula. */
+    private static synchronized java.awt.image.BufferedImage scrim() {
+        if (scrim == null) {
+            scrim = com.spaceshooterx.gfx.Images.translucent(360, 90);
+            Graphics2D sg = scrim.createGraphics();
+            sg.setPaint(new LinearGradientPaint(0, 0, 360, 0, new float[] { 0f, 0.55f, 1f },
+                new Color[] { Theme.a(Theme.BG, 0.86), Theme.a(Theme.BG, 0.62), Theme.a(Theme.BG, 0) }));
+            sg.fillRect(0, 0, 360, 90);
+            sg.dispose();
+        }
+        return scrim;
+    }
+
     @Override
     protected void draw(Graphics2D g) {
+        g.drawImage(scrim(), 0, 0, 720, GameConfig.HEIGHT, null);
         double r0 = reveal(0);
         // logo lockup
         Sprite emblem = Assets.emblem(150, true);
