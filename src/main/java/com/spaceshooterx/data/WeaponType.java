@@ -9,11 +9,11 @@ import java.awt.Color;
 public enum WeaponType {
     PULSE("Pulse Laser", "w_pulse", 0, 1, 0.105, 9, 960, "#3ef2ff",
         "Rapid parallel laser streams. Gains extra streams with power. Reliable at every range."),
-    SCATTER("Scatter Cannon", "w_scatter", 1500, 2, 0.17, 7.5, 800, "#ffc247",
+    SCATTER("Scatter Cannon", "w_scatter", 3000, 2, 0.17, 7.5, 800, "#ffc247",
         "A widening fan of shells. Shreds swarms and covers the whole screen at high power."),
-    PLASMA("Plasma Lance", "w_plasma", 3500, 6, 0.30, 34, 640, "#b06bff",
+    PLASMA("Plasma Lance", "w_plasma", 7000, 6, 0.30, 34, 640, "#b06bff",
         "Slow, heavy plasma bolts that pierce through several targets. Devastating against big ships."),
-    SEEKER("Seeker Swarm", "w_seeker", 6000, 9, 0.22, 11, 560, "#4dff9a",
+    SEEKER("Seeker Swarm", "w_seeker", 12000, 9, 0.22, 11, 560, "#4dff9a",
         "Homing micro-missiles that hunt the nearest enemy. Lower damage, but they never miss.");
 
     public static final int MAX_LEVEL = 5;
@@ -43,7 +43,7 @@ public enum WeaponType {
 
     /** Price to go from {@code level} to {@code level + 1}. */
     public int upgradeCost(int level) {
-        int base = switch (this) { case PULSE -> 600; case SCATTER -> 750; case PLASMA -> 900; case SEEKER -> 1000; };
+        int base = switch (this) { case PULSE -> 1200; case SCATTER -> 1500; case PLASMA -> 1800; case SEEKER -> 2000; };
         return (int) (Math.round(base * Math.pow(1.75, level - 1) / 50.0) * 50);
     }
 

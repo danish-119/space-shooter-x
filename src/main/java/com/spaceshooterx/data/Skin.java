@@ -8,11 +8,11 @@ import java.awt.Color;
  */
 public enum Skin {
     STANDARD("Factory", 0, null, null, null, null, null, null),
-    CRIMSON("Crimson Fang", 1800, null, "#ffd6dc", "#c0283e", "#3a0812", "#ffc247", "#ff4a4a"),
-    ARCTIC("Arctic Ghost", 1800, null, "#ffffff", "#c8dcf0", "#5a7090", "#3ef2ff", "#9ff8ff"),
-    TOXIC("Toxic Venom", 2400, null, "#e8ffd6", "#5ab83a", "#173a10", "#d6ff3a", "#7aff4a"),
-    AUREATE("Aureate", 6000, null, "#fff6c8", "#e0a82a", "#5a3a06", "#ffffff", "#ffd06a"),
-    SYNTHWAVE("Synthwave", 4200, null, "#ffd6f6", "#7a3ad0", "#1a0a3a", "#3ef2ff", "#ff3d8b"),
+    CRIMSON("Crimson Fang", 3600, null, "#ffd6dc", "#c0283e", "#3a0812", "#ffc247", "#ff4a4a"),
+    ARCTIC("Arctic Ghost", 3600, null, "#ffffff", "#c8dcf0", "#5a7090", "#3ef2ff", "#9ff8ff"),
+    TOXIC("Toxic Venom", 4800, null, "#e8ffd6", "#5ab83a", "#173a10", "#d6ff3a", "#7aff4a"),
+    AUREATE("Aureate", 12000, null, "#fff6c8", "#e0a82a", "#5a3a06", "#ffffff", "#ffd06a"),
+    SYNTHWAVE("Synthwave", 8400, null, "#ffd6f6", "#7a3ad0", "#1a0a3a", "#3ef2ff", "#ff3d8b"),
     VOID("Void Walker", 0, Achievement.OMEGA_DOWN, "#b0a0d0", "#2a2040", "#08060e", "#b06bff", "#7a3aff"),
     PRISM("Prism", 0, Achievement.PERFECTIONIST, "#ffffff", "#9ad0ff", "#3a2a7a", "#ff3d8b", "#3ef2ff");
 
