@@ -47,7 +47,35 @@ public class Button extends Widget {
         }
     }
 
+    private static final java.util.Map<String, com.spaceshooterx.gfx.Sprite> BOX_CACHE = new java.util.LinkedHashMap<>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, com.spaceshooterx.gfx.Sprite> e) { return size() > 300; }
+    };
+
+    /** The box (fill, glow, edge) is cached as a bitmap per size, style and hover step; only label and sheen are drawn live. */
     private void renderBox(Graphics2D g, double bx, double by, double bw, double bh, double hv) {
+        int step = (int) Math.round(hv * 4);
+        String key = Math.round(bw) + "x" + Math.round(bh) + ":" + style + ":" + accent.getRGB() + ":" + enabled + ":" + step;
+        com.spaceshooterx.gfx.Sprite sp;
+        synchronized (BOX_CACHE) {
+            sp = BOX_CACHE.get(key);
+            if (sp == null) {
+                double s = com.spaceshooterx.gfx.Assets.scale();
+                int pad = 6;
+                java.awt.image.BufferedImage img = com.spaceshooterx.gfx.Images.translucent((int) Math.ceil((bw + pad * 2) * s), (int) Math.ceil((bh + pad * 2) * s));
+                Graphics2D bg = img.createGraphics();
+                com.spaceshooterx.gfx.Images.quality(bg);
+                bg.scale(s, s);
+                boxShape(bg, pad, pad, bw, bh, step / 4.0);
+                bg.dispose();
+                sp = new com.spaceshooterx.gfx.Sprite(img, bw + pad * 2, bh + pad * 2);
+                BOX_CACHE.put(key, sp);
+            }
+        }
+        g.drawImage(sp.frames[0], (int) Math.round(bx - 6), (int) Math.round(by - 6), (int) Math.round(sp.w), (int) Math.round(sp.h), null);
+        renderBoxContent(g, bx, by, bw, bh, hv);
+    }
+
+    private void boxShape(Graphics2D g, double bx, double by, double bw, double bh, double hv) {
         double cut = Math.min(12, bh * 0.3);
         Path2D shape = Draw.chamfer(bx, by, bw, bh, cut);
         Color base = switch (style) { case DANGER -> Theme.RED; case PRIMARY -> accent; default -> Theme.TEXT_2; };
@@ -70,15 +98,6 @@ public class Button extends Widget {
             g.setColor(Theme.a(Color.WHITE, 0.25 + 0.3 * hv));
             g.setStroke(Draw.stroke(1.2));
             g.draw(shape);
-            // sheen sweep across on hover
-            if (hv > 0.05) {
-                Shape clip = g.getClip();
-                g.clip(shape);
-                double sx = bx - 60 + (bw + 120) * ((System.nanoTime() / 1.2e9) % 1.0);
-                g.setPaint(new GradientPaint((float) sx, 0, Theme.a(Color.WHITE, 0), (float) (sx + 40), 0, Theme.a(Color.WHITE, 0.22 * hv), true));
-                g.fillRect((int) sx, (int) by, 80, (int) bh + 1);
-                g.setClip(clip);
-            }
         } else {
             g.setColor(Theme.a(Theme.PANEL_HI, 0.75 + 0.2 * hv));
             g.fill(shape);
@@ -87,6 +106,20 @@ public class Button extends Widget {
             g.setStroke(Draw.stroke(1.2));
             g.setColor(Theme.a(hv > 0.5 ? Theme.CYAN : Theme.PANEL_EDGE, 0.6 + 0.4 * hv));
             g.draw(shape);
+        }
+    }
+
+    private void renderBoxContent(Graphics2D g, double bx, double by, double bw, double bh, double hv) {
+        double cut = Math.min(12, bh * 0.3);
+        boolean filled = style == Style.PRIMARY || style == Style.DANGER;
+        // sheen sweep across a hovered primary button (cheap: a single clipped rectangle)
+        if (filled && enabled && hv > 0.05) {
+            Shape clip = g.getClip();
+            g.clip(Draw.chamfer(bx, by, bw, bh, cut));
+            double sx = bx - 60 + (bw + 120) * ((System.nanoTime() / 1.2e9) % 1.0);
+            g.setColor(Theme.a(Color.WHITE, 0.16 * hv));
+            g.fillRect((int) sx, (int) by, 34, (int) bh + 1);
+            g.setClip(clip);
         }
         Color fg = !enabled ? Theme.TEXT_3 : (filled ? Theme.TEXT_DARK : Theme.a(Theme.TEXT, 0.85 + 0.15 * hv));
         Font f = Theme.bold((float) Math.min(22, bh * 0.42));

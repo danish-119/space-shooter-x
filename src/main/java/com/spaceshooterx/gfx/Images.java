@@ -19,6 +19,21 @@ public final class Images {
         }
     }
 
+    /** True when Java2D runs on a GPU pipeline (Direct3D or OpenGL); false on the software (GDI) renderer. */
+    public static boolean accelerated() {
+        if (GC == null) return false;
+        String n = GC.getClass().getName();
+        return n.contains("D3D") || n.contains("WGL") || n.contains("OGL") || n.contains("GLX") || n.contains("CGL");
+    }
+
+    public static String pipelineName() {
+        if (GC == null) return "headless";
+        String n = GC.getClass().getName();
+        if (n.contains("D3D")) return "Direct3D";
+        if (n.contains("WGL") || n.contains("OGL")) return "OpenGL";
+        return "Software";
+    }
+
     /**
      * A translucent image in the screen's native pixel format, so Java2D can keep a cached copy in video
      * memory (a "managed image"). Falls back to premultiplied ARGB when headless.

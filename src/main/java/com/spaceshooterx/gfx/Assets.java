@@ -190,7 +190,15 @@ public final class Assets {
     public static Sprite background(String name) {
         return cached("bg:" + name, () -> {
             Svg s = svg("backgrounds/" + name, null);
-            BufferedImage img = s.toImage(px(640), px(960));
+            // GPU pipelines scale for free: a half-resolution tile loads 4x faster. The software renderer
+            // cannot afford a scaled blit every frame, so it gets a full-resolution, opaque tile instead.
+            boolean full = !Images.accelerated() && !java.awt.GraphicsEnvironment.isHeadless();
+            int w = full ? px(1280) : px(640), h = full ? px(1920) : px(960);
+            BufferedImage img = Images.opaque(w, h);
+            Graphics2D g = img.createGraphics();
+            Images.quality(g);
+            s.render(g, 0, 0, w, h);
+            g.dispose();
             return new Sprite(img, 1280, 1920);
         });
     }

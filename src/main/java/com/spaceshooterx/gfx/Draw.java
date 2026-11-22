@@ -48,7 +48,42 @@ public final class Draw {
         panel(g, x, y, w, h, accent, 1.0);
     }
 
+    private static final Map<String, Sprite> PANELS = new LinkedHashMap<>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Sprite> e) { return size() > 220; }
+    };
+
+    /**
+     * Panels are drawn once into a bitmap (anti-aliased vector shapes and gradients are the slowest thing Java2D
+     * does) and blitted afterwards, which keeps menus and the HUD cheap on every graphics pipeline.
+     */
     public static void panel(Graphics2D g, double x, double y, double w, double h, Color accent, double alpha) {
+        if (w < 4 || h < 4) return;
+        int iw = (int) Math.round(w), ih = (int) Math.round(h);
+        String key = iw + "x" + ih + ":" + (accent == null ? 0 : accent.getRGB());
+        Sprite sp;
+        synchronized (PANELS) {
+            sp = PANELS.get(key);
+            if (sp == null) {
+                double s = Assets.scale();
+                int pad = 3;
+                BufferedImage img = Images.translucent((int) Math.ceil((iw + pad * 2) * s), (int) Math.ceil((ih + pad * 2) * s));
+                Graphics2D pg = img.createGraphics();
+                Images.quality(pg);
+                pg.scale(s, s);
+                panelShape(pg, pad, pad, iw, ih, accent, 1);
+                pg.dispose();
+                sp = new Sprite(img, iw + pad * 2, ih + pad * 2);
+                PANELS.put(key, sp);
+            }
+        }
+        Composite c = g.getComposite();
+        if (alpha < 0.997) g.setComposite(Sprite.Alpha.get(alpha));
+        g.drawImage(sp.frames[0], (int) Math.round(x - 3), (int) Math.round(y - 3), (int) Math.round(sp.w), (int) Math.round(sp.h), null);
+        g.setComposite(c);
+    }
+
+    /** Vector version of the panel (used to build the cached bitmaps). */
+    public static void panelShape(Graphics2D g, double x, double y, double w, double h, Color accent, double alpha) {
         double cut = Math.min(18, Math.min(w, h) * 0.18);
         Shape s = chamfer(x, y, w, h, cut);
         Composite c = g.getComposite();
@@ -246,7 +281,13 @@ public final class Draw {
         }
     }
 
+    /** Width {@link #keycap} would use for this label, without drawing. */
+    public static double keycapWidth(Graphics2D g, String label, double h) {
+        return Math.max(h, width(g, label, Theme.bold((float) (h * 0.6))) + h * 0.6);
+    }
+
     /** A keyboard key cap with a label. Returns its width. */
+
     public static double keycap(Graphics2D g, String label, double x, double cy, double h) {
         Font f = Theme.bold((float) (h * 0.6));
         double w = Math.max(h, width(g, label, f) + h * 0.6);
