@@ -277,11 +277,13 @@ public final class ShopScreen extends MenuScreen {
                 g.fillOval((int) cx - 56, (int) py + 44, 112, 112);
                 Assets.drawIcon(g, it.icon(), cx - 32, py + 68, 64, it.color());
             }
-            Draw.text(g, it.title().toUpperCase(), Theme.display(24), Theme.TEXT, px + 26, py + 214, Draw.LEFT);
+            Draw.text(g, it.title().toUpperCase(), Theme.display(24), Theme.TEXT, px + 26, py + 208, Draw.LEFT);
             java.util.List<String> lines = Draw.wrap(g, it.description(), Theme.medium(15), pw - 52);
             var effects = it.effects(p);
-            int maxLines = Math.max(2, 6 - effects.size());
-            double ty = py + 240;
+            double ty = py + 232;
+            // the stats rows are anchored to the bottom; keep the description clear of the first one
+            double statsTop = py + ph - 80 - effects.size() * 22;
+            int maxLines = Math.max(1, (int) ((statsTop - 24 - ty) / 19) + 1);
             for (int i = 0; i < Math.min(maxLines, lines.size()); i++) {
                 String l = lines.get(i);
                 if (i == maxLines - 1 && lines.size() > maxLines) l = l + "...";
