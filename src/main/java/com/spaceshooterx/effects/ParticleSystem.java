@@ -1,497 +1,233 @@
 package com.spaceshooterx.effects;
 
-import java.awt.*;
-import java.awt.geom.AffineTransform;
-import java.util.*;
-import java.util.List;
+import com.spaceshooterx.gfx.Assets;
+import com.spaceshooterx.gfx.Sprite;
+import com.spaceshooterx.save.Settings;
 
+import java.awt.*;
+import java.awt.geom.Ellipse2D;
+import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Fixed-capacity particle pool stored as parallel arrays (no per-particle objects, no garbage while playing).
+ * Glow particles are drawn with cached pre-blurred dot images, so even hundreds of them stay cheap.
+ */
 public final class ParticleSystem {
-    private static final ParticleSystem INSTANCE = new ParticleSystem();
-    
-    private final List<Particle> activeParticles = new ArrayList<>();
-    private static final int MAX_PARTICLES = 3000;
-    
-    private enum ParticleType {
-        CIRCLE, SQUARE, TRIANGLE, STAR, TRAIL, SPARK, GLOW
+    public static final int SPARK = 0, GLOW = 1, SMOKE = 2, RING = 3, DEBRIS = 4;
+
+    private final int cap;
+    private final float[] x, y, vx, vy, life, maxLife, size, endSize, drag, rot, vrot;
+    private final byte[] type;
+    private final Color[] color;
+    private int count;
+    private final Random rnd = new Random();
+    private final Map<Integer, BufferedImage> glowCache = new HashMap<>();
+    private double budget = 1.0;
+    private final Ellipse2D.Float ring = new Ellipse2D.Float();
+    private final int[] dpx = new int[4], dpy = new int[4];
+
+    public ParticleSystem(int capacity) {
+        cap = capacity;
+        x = new float[cap]; y = new float[cap]; vx = new float[cap]; vy = new float[cap];
+        life = new float[cap]; maxLife = new float[cap]; size = new float[cap]; endSize = new float[cap];
+        drag = new float[cap]; rot = new float[cap]; vrot = new float[cap];
+        type = new byte[cap];
+        color = new Color[cap];
     }
-    
-    private static class Particle {
-        float x, y, dx, dy;
-        float startX, startY; // For trail calculations
-        float size, startSize, endSize;
-        float alpha, alphaDelta;
-        Color color;
-        float life, maxLife;
-        boolean active;
-        ParticleType type;
-        float rotation, rotationSpeed;
-        float gravity = 0.2f;
-        float drag = 0.98f;
-        Color endColor;
-        float velocityVariance;
+
+    /** Scales how many particles effects emit (graphics quality setting). */
+    public void setQuality(Settings.Quality q) {
+        budget = switch (q) { case LOW -> 0.35; case MEDIUM -> 0.7; case HIGH -> 1.0; };
     }
-    
-    private ParticleSystem() {}
-    
-    public static ParticleSystem getInstance() {
-        return INSTANCE;
+
+    public int count() { return count; }
+
+    public void clear() { count = 0; }
+
+    private int n(int requested) { return Math.max(1, (int) Math.round(requested * budget)); }
+
+    public void spawn(int t, double px, double py, double pvx, double pvy, double lifeS, double sz, double endSz,
+                      double dragPerSec, Color c) {
+        if (count >= cap) return;
+        int i = count++;
+        type[i] = (byte) t;
+        x[i] = (float) px; y[i] = (float) py; vx[i] = (float) pvx; vy[i] = (float) pvy;
+        life[i] = maxLife[i] = (float) lifeS;
+        size[i] = (float) sz; endSize[i] = (float) endSz;
+        drag[i] = (float) dragPerSec;
+        rot[i] = (float) (rnd.nextDouble() * Math.PI * 2);
+        vrot[i] = (float) ((rnd.nextDouble() - 0.5) * 12);
+        color[i] = c;
     }
-    
-    public void update(float deltaTime) {
-        float frameDelta = deltaTime * 60f; // Normalize to 60fps
-        activeParticles.removeIf(p -> {
-            if (!p.active) return true;
-            
-            // Apply physics
-            p.x += p.dx * frameDelta;
-            p.y += p.dy * frameDelta;
-            p.dy += p.gravity * frameDelta;
-            
-            // Apply drag
-            p.dx *= Math.pow(p.drag, frameDelta);
-            p.dy *= Math.pow(p.drag, frameDelta);
-            
-            // Update rotation
-            p.rotation += p.rotationSpeed * frameDelta;
-            
-            // Update size interpolation
-            float lifeRatio = 1 - (p.life / p.maxLife);
-            p.size = p.startSize + (p.endSize - p.startSize) * lifeRatio;
-            
-            // Update color interpolation
-            if (p.endColor != null) {
-                float r = p.color.getRed() + (p.endColor.getRed() - p.color.getRed()) * lifeRatio;
-                float g = p.color.getGreen() + (p.endColor.getGreen() - p.color.getGreen()) * lifeRatio;
-                float b = p.color.getBlue() + (p.endColor.getBlue() - p.color.getBlue()) * lifeRatio;
-                p.color = new Color((int)r, (int)g, (int)b);
+
+    public void update(double dt) {
+        float fdt = (float) dt;
+        for (int i = 0; i < count; ) {
+            life[i] -= fdt;
+            if (life[i] <= 0) {
+                int last = --count;
+                if (i != last) copy(last, i);
+                continue;
             }
-            
-            // Update alpha
-            p.alpha -= p.alphaDelta * frameDelta;
-            p.life -= frameDelta;
-            
-            // Fade out at end of life
-            if (p.life < p.maxLife * 0.3f) {
-                p.alphaDelta = Math.max(p.alphaDelta, 0.2f);
-            }
-            
-            return p.life <= 0 || p.alpha <= 0.02f || p.size <= 0.5f;
-        });
+            float k = (float) Math.exp(-drag[i] * dt);
+            vx[i] *= k;
+            vy[i] *= k;
+            x[i] += vx[i] * fdt;
+            y[i] += vy[i] * fdt;
+            rot[i] += vrot[i] * fdt;
+            i++;
+        }
     }
-    
-    public void renderImmediate(Graphics2D g2d) {
-        Composite old = g2d.getComposite();
-        RenderingHints oldHints = g2d.getRenderingHints();
-        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        
-        for (Particle p : activeParticles) {
-            if (!p.active || p.alpha <= 0.02f || p.size <= 0.1f) continue;
-            
-            float effectiveAlpha = Math.max(0, Math.min(1, p.alpha));
-            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, effectiveAlpha));
-            g2d.setColor(p.color);
-            
-            AffineTransform oldTransform = null;
-            if (p.rotation != 0) {
-                oldTransform = g2d.getTransform();
-                g2d.rotate(Math.toRadians(p.rotation), p.x, p.y);
-            }
-            
-            switch (p.type) {
-                case CIRCLE:
-                    g2d.fillOval((int)(p.x - p.size/2), (int)(p.y - p.size/2), 
-                                 (int)p.size, (int)p.size);
-                    // Add highlight for circles
-                    if (p.size > 3) {
-                        g2d.setColor(new Color(255, 255, 255, (int)(effectiveAlpha * 100)));
-                        g2d.fillOval((int)(p.x - p.size/4), (int)(p.y - p.size/4), 
-                                    (int)(p.size/2), (int)(p.size/2));
+
+    private void copy(int from, int to) {
+        type[to] = type[from]; x[to] = x[from]; y[to] = y[from]; vx[to] = vx[from]; vy[to] = vy[from];
+        life[to] = life[from]; maxLife[to] = maxLife[from]; size[to] = size[from]; endSize[to] = endSize[from];
+        drag[to] = drag[from]; rot[to] = rot[from]; vrot[to] = vrot[from]; color[to] = color[from];
+    }
+
+    private BufferedImage glowFor(Color c) {
+        int key = c.getRGB();
+        BufferedImage img = glowCache.get(key);
+        if (img == null) {
+            img = Assets.glow(new Color(c.getRed(), c.getGreen(), c.getBlue()), 32);
+            glowCache.put(key, img);
+        }
+        return img;
+    }
+
+    /** Pre-creates glow images for the given colours (avoids a hitch on the first explosion). */
+    public void prewarm(Color... cs) { for (Color c : cs) glowFor(c); }
+
+    public void render(Graphics2D g) {
+        Composite saved = g.getComposite();
+        Stroke savedStroke = g.getStroke();
+        // smoke first (behind), then everything else
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < count; i++) {
+                boolean smoke = type[i] == SMOKE;
+                if ((pass == 0) != smoke) continue;
+                float t = 1 - life[i] / maxLife[i];
+                float s = size[i] + (endSize[i] - size[i]) * t;
+                float a = 1 - t;
+                switch (type[i]) {
+                    case SPARK -> {
+                        g.setComposite(Sprite.Alpha.get(a));
+                        g.setColor(color[i]);
+                        g.setStroke(com.spaceshooterx.gfx.Draw.stroke(Math.max(1, s)));
+                        float len = 0.035f;
+                        g.drawLine((int) x[i], (int) y[i], (int) (x[i] - vx[i] * len), (int) (y[i] - vy[i] * len));
                     }
-                    break;
-                    
-                case SQUARE:
-                    g2d.fillRect((int)(p.x - p.size/2), (int)(p.y - p.size/2), 
-                                (int)p.size, (int)p.size);
-                    break;
-                    
-                case TRIANGLE:
-                    int[] xPoints = {(int)p.x, (int)(p.x - p.size/2), (int)(p.x + p.size/2)};
-                    int[] yPoints = {(int)(p.y - p.size/2), (int)(p.y + p.size/2), (int)(p.y + p.size/2)};
-                    g2d.fillPolygon(xPoints, yPoints, 3);
-                    break;
-                    
-                case STAR:
-                    drawStar(g2d, (int)p.x, (int)p.y, (int)p.size, 5);
-                    break;
-                    
-                case TRAIL:
-                    // Draw line from start position to current position
-                    g2d.setStroke(new BasicStroke(p.size, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                    g2d.drawLine((int)p.startX, (int)p.startY, (int)p.x, (int)p.y);
-                    break;
-                    
-                case SPARK:
-                    // Spark particles are thin lines
-                    g2d.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                    double angle = Math.atan2(p.dy, p.dx);
-                    int endX = (int)(p.x + Math.cos(angle) * p.size * 2);
-                    int endY = (int)(p.y + Math.sin(angle) * p.size * 2);
-                    g2d.drawLine((int)p.x, (int)p.y, endX, endY);
-                    break;
-                    
-                case GLOW:
-                    // Glow particles with gradient
-                    RadialGradientPaint gradient = new RadialGradientPaint(
-                        p.x, p.y, p.size,
-                        new float[]{0.0f, 1.0f},
-                        new Color[]{p.color, new Color(p.color.getRed(), p.color.getGreen(), p.color.getBlue(), 0)}
-                    );
-                    g2d.setPaint(gradient);
-                    g2d.fillOval((int)(p.x - p.size), (int)(p.y - p.size), 
-                                (int)(p.size * 2), (int)(p.size * 2));
-                    break;
-            }
-            
-            if (oldTransform != null) {
-                g2d.setTransform(oldTransform);
+                    case GLOW -> {
+                        g.setComposite(Sprite.Alpha.get(a * a));
+                        float d = s * 2;
+                        g.drawImage(glowFor(color[i]), (int) (x[i] - d / 2), (int) (y[i] - d / 2), (int) d, (int) d, null);
+                    }
+                    case SMOKE -> {
+                        g.setComposite(Sprite.Alpha.get(a * 0.5));
+                        g.setColor(color[i]);
+                        ring.setFrame(x[i] - s, y[i] - s, s * 2, s * 2);
+                        g.fill(ring);
+                    }
+                    case RING -> {
+                        g.setComposite(Sprite.Alpha.get(a));
+                        g.setColor(color[i]);
+                        g.setStroke(com.spaceshooterx.gfx.Draw.stroke(Math.max(1, 6 * a)));
+                        ring.setFrame(x[i] - s, y[i] - s, s * 2, s * 2);
+                        g.draw(ring);
+                    }
+                    case DEBRIS -> {
+                        g.setComposite(Sprite.Alpha.get(Math.min(1, a * 1.5)));
+                        g.setColor(color[i]);
+                        int ds = Math.max(2, (int) s);
+                        double c = Math.cos(rot[i]), sn = Math.sin(rot[i]);
+                        for (int k = 0; k < 4; k++) {
+                            double ang = k * Math.PI / 2;
+                            double ox = Math.cos(ang) * ds * (k % 2 == 0 ? 1 : 0.5), oy = Math.sin(ang) * ds * (k % 2 == 0 ? 1 : 0.5);
+                            dpx[k] = (int) (x[i] + ox * c - oy * sn);
+                            dpy[k] = (int) (y[i] + ox * sn + oy * c);
+                        }
+                        g.fillPolygon(dpx, dpy, 4);
+                    }
+                    default -> { }
+                }
             }
         }
-        
-        g2d.setComposite(old);
-        g2d.setRenderingHints(oldHints);
+        g.setComposite(saved);
+        g.setStroke(savedStroke);
     }
-    
-    private void drawStar(Graphics2D g2d, int x, int y, int radius, int points) {
-        double outerRadius = radius;
-        double innerRadius = radius * 0.4;
-        
-        int[] xPoints = new int[points * 2];
-        int[] yPoints = new int[points * 2];
-        
-        for (int i = 0; i < points * 2; i++) {
-            double radius2 = (i % 2 == 0) ? outerRadius : innerRadius;
-            double angle = Math.PI * i / points;
-            xPoints[i] = (int)(x + Math.cos(angle) * radius2);
-            yPoints[i] = (int)(y + Math.sin(angle) * radius2);
-        }
-        
-        g2d.fillPolygon(xPoints, yPoints, points * 2);
-    }
-    
-    public void createExplosion(float x, float y, int count, Color color) {
-        if (activeParticles.size() + count > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        for (int i = 0; i < count; i++) {
-            Particle p = createBaseParticle();
-            p.x = x;
-            p.y = y;
-            
-            // Random direction with some variations
-            double angle = rand.nextDouble() * Math.PI * 2;
-            float speed = 1 + rand.nextFloat() * 6;
-            p.dx = (float)Math.cos(angle) * speed;
-            p.dy = (float)Math.sin(angle) * speed;
-            
-            // Randomize particle properties
-            p.startSize = 2 + rand.nextFloat() * 6;
-            p.endSize = p.startSize * 0.3f;
-            p.alpha = 0.9f + rand.nextFloat() * 0.1f;
-            p.alphaDelta = 0.08f + rand.nextFloat() * 0.06f;
-            p.color = color;
-            p.endColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), 50);
-            p.life = p.maxLife = 20 + rand.nextFloat() * 25;
-            p.type = rand.nextBoolean() ? ParticleType.CIRCLE : ParticleType.SQUARE;
-            p.rotationSpeed = (rand.nextFloat() - 0.5f) * 10;
-            p.gravity = 0.05f + rand.nextFloat() * 0.15f;
-            p.drag = 0.96f + rand.nextFloat() * 0.03f;
-            
-            activeParticles.add(p);
+
+    // ------------------------------------------------------------------ effect recipes
+
+    private double r() { return rnd.nextDouble(); }
+
+    /** Bullet impact: a few sparks and a small flash. */
+    public void impact(double px, double py, Color c) {
+        spawn(GLOW, px, py, 0, 0, 0.12, 10, 18, 0, c);
+        for (int k = 0; k < n(5); k++) {
+            double a = r() * Math.PI * 2, sp = 120 + r() * 260;
+            spawn(SPARK, px, py, Math.cos(a) * sp, Math.sin(a) * sp, 0.15 + r() * 0.15, 1.5, 1, 6, c);
         }
     }
-    
-    public void createBulletImpact(float x, float y, Color color) {
-        if (activeParticles.size() + 20 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        // Main impact
-        createExplosion(x, y, 12, color);
-        
-        // Add sparks
-        for (int i = 0; i < 8; i++) {
-            Particle p = createBaseParticle();
-            p.x = x;
-            p.y = y;
-            p.type = ParticleType.SPARK;
-            
-            double angle = rand.nextDouble() * Math.PI * 2;
-            float speed = 4 + rand.nextFloat() * 8;
-            p.dx = (float)Math.cos(angle) * speed;
-            p.dy = (float)Math.sin(angle) * speed;
-            
-            p.startSize = p.endSize = 1 + rand.nextFloat() * 2;
-            p.alpha = 1.0f;
-            p.alphaDelta = 0.15f;
-            p.color = new Color(255, 255, 200);
-            p.life = p.maxLife = 10 + rand.nextFloat() * 10;
-            p.gravity = 0.3f;
-            
-            activeParticles.add(p);
+
+    /** Ship explosion scaled by {@code power} (1 = small fighter, 3 = heavy, 6+ = boss chunk). */
+    public void explosion(double px, double py, double power, Color c1, Color c2) {
+        int sparks = n((int) (14 * power)), glows = n((int) (6 * power)), smoke = n((int) (5 * power)), debris = n((int) (5 * power));
+        spawn(GLOW, px, py, 0, 0, 0.25, 20 * power, 50 * power, 0, Color.WHITE);
+        spawn(RING, px, py, 0, 0, 0.35 + 0.05 * power, 8, 40 * power, 0, c1);
+        for (int k = 0; k < glows; k++) {
+            double a = r() * Math.PI * 2, sp = (40 + r() * 140) * Math.sqrt(power);
+            spawn(GLOW, px, py, Math.cos(a) * sp, Math.sin(a) * sp, 0.3 + r() * 0.4, 10 + r() * 14 * power, 2, 3, r() < 0.5 ? c1 : c2);
+        }
+        for (int k = 0; k < sparks; k++) {
+            double a = r() * Math.PI * 2, sp = (180 + r() * 420) * (0.7 + power * 0.15);
+            spawn(SPARK, px, py, Math.cos(a) * sp, Math.sin(a) * sp, 0.25 + r() * 0.45, 2, 1, 3.5, r() < 0.6 ? c1 : Color.WHITE);
+        }
+        for (int k = 0; k < smoke; k++) {
+            double a = r() * Math.PI * 2, sp = 20 + r() * 70 * power;
+            spawn(SMOKE, px, py, Math.cos(a) * sp, Math.sin(a) * sp + 30, 0.6 + r() * 0.6, 6 + r() * 6 * power, 18 + 12 * power, 2,
+                new Color(40, 30, 55));
+        }
+        for (int k = 0; k < debris; k++) {
+            double a = r() * Math.PI * 2, sp = 100 + r() * 260;
+            spawn(DEBRIS, px, py, Math.cos(a) * sp, Math.sin(a) * sp, 0.6 + r() * 0.7, 2 + r() * 3, 2, 1.5, new Color(110, 80, 130));
         }
     }
-    
-    public void createMuzzleFlash(float x, float y, float dx, float dy, Color color) {
-        if (activeParticles.size() + 15 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        
-        // Flash core
-        Particle flash = createBaseParticle();
-        flash.x = x;
-        flash.y = y;
-        flash.type = ParticleType.GLOW;
-        flash.startSize = 8 + rand.nextFloat() * 4;
-        flash.endSize = 0;
-        flash.alpha = 0.8f;
-        flash.alphaDelta = 0.25f;
-        flash.color = color.brighter();
-        flash.life = flash.maxLife = 5;
-        activeParticles.add(flash);
-        
-        // Particles
-        for (int i = 0; i < 10; i++) {
-            Particle p = createBaseParticle();
-            p.x = x;
-            p.y = y;
-            p.type = ParticleType.CIRCLE;
-            
-            // Direction based on bullet direction with some spread
-            double angle = Math.atan2(dy, dx) + (rand.nextFloat() - 0.5f) * 0.5;
-            float speed = 3 + rand.nextFloat() * 4;
-            p.dx = (float)Math.cos(angle) * speed;
-            p.dy = (float)Math.sin(angle) * speed;
-            
-            p.startSize = 1 + rand.nextFloat() * 3;
-            p.endSize = 0;
-            p.alpha = 0.9f;
-            p.alphaDelta = 0.12f;
-            p.color = color;
-            p.life = p.maxLife = 8 + rand.nextFloat() * 5;
-            p.gravity = 0.1f;
-            
-            activeParticles.add(p);
+
+    public void shockwave(double px, double py, double radius, Color c, double seconds) {
+        spawn(RING, px, py, 0, 0, seconds, 10, radius, 0, c);
+        spawn(GLOW, px, py, 0, 0, seconds * 0.6, radius * 0.3, radius * 0.9, 0, c);
+    }
+
+    public void engineTrail(double px, double py, Color c, double strength) {
+        if (r() > 0.55 * budget * strength + 0.1) return;
+        spawn(GLOW, px + (r() - 0.5) * 6, py, (r() - 0.5) * 20, 140 + r() * 120, 0.18 + r() * 0.12, 6 * strength, 1, 1, c);
+    }
+
+    public void sparkle(double px, double py, Color c, int amount) {
+        for (int k = 0; k < n(amount); k++) {
+            double a = r() * Math.PI * 2, sp = 40 + r() * 160;
+            spawn(GLOW, px, py, Math.cos(a) * sp, Math.sin(a) * sp, 0.4 + r() * 0.4, 4 + r() * 4, 1, 3, c);
         }
     }
-    
-    public void createTrail(float x, float y, float dx, float dy, Color color) {
-        if (activeParticles.size() + 2 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        
-        for (int i = 0; i < 2; i++) {
-            Particle p = createBaseParticle();
-            p.type = ParticleType.TRAIL;
-            p.startX = x - dx * (i + 1);
-            p.startY = y - dy * (i + 1);
-            p.x = x;
-            p.y = y;
-            p.dx = dx * 0.1f;
-            p.dy = dy * 0.1f;
-            p.size = 1 + rand.nextFloat() * 2;
-            p.alpha = 0.4f;
-            p.alphaDelta = 0.2f;
-            p.color = color;
-            p.life = p.maxLife = 6;
-            activeParticles.add(p);
+
+    /** Streaks pulled into a point (pickup collection, charging). */
+    public void implode(double px, double py, Color c, double radius, int amount) {
+        for (int k = 0; k < n(amount); k++) {
+            double a = r() * Math.PI * 2, d = radius * (0.6 + r() * 0.4);
+            double sx = px + Math.cos(a) * d, sy = py + Math.sin(a) * d;
+            double t = 0.25 + r() * 0.1;
+            spawn(SPARK, sx, sy, (px - sx) / t, (py - sy) / t, t, 2, 1, 0, c);
         }
     }
-    
-    public void createHealEffect(float x, float y, Color color) {
-        if (activeParticles.size() + 25 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        Color brightColor = color.brighter();
-        
-        for (int i = 0; i < 25; i++) {
-            Particle p = createBaseParticle();
-            p.x = x + (rand.nextFloat() - 0.5f) * 20;
-            p.y = y + (rand.nextFloat() - 0.5f) * 20;
-            
-            // Rising particles
-            double angle = Math.PI / 2 + (rand.nextFloat() - 0.5f) * 0.5;
-            float speed = 0.5f + rand.nextFloat() * 2;
-            p.dx = (float)Math.cos(angle) * speed * 0.3f;
-            p.dy = (float)Math.sin(angle) * speed;
-            
-            p.startSize = 1.5f + rand.nextFloat() * 3;
-            p.endSize = 0;
-            p.alpha = 0.7f;
-            p.alphaDelta = 0.04f;
-            p.color = brightColor;
-            p.life = p.maxLife = 40 + rand.nextFloat() * 20;
-            p.type = rand.nextBoolean() ? ParticleType.CIRCLE : ParticleType.STAR;
-            p.gravity = -0.02f; // Negative gravity makes them float up
-            p.drag = 0.99f;
-            p.rotationSpeed = (rand.nextFloat() - 0.5f) * 3;
-            
-            activeParticles.add(p);
-        }
+
+    public void smokePuff(double px, double py) {
+        spawn(SMOKE, px + (r() - 0.5) * 20, py + (r() - 0.5) * 20, (r() - 0.5) * 30, 40 + r() * 30, 0.8, 6, 20, 1.5, new Color(50, 40, 60));
     }
-    
-    public void createShieldEffect(float x, float y, float radius, Color color) {
-        if (activeParticles.size() + 16 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        for (int i = 0; i < 16; i++) {
-            Particle p = createBaseParticle();
-            double angle = (i / 16.0) * Math.PI * 2;
-            p.x = x + (float)Math.cos(angle) * radius;
-            p.y = y + (float)Math.sin(angle) * radius;
-            
-            p.dx = (float)Math.cos(angle + Math.PI/2) * 0.5f;
-            p.dy = (float)Math.sin(angle + Math.PI/2) * 0.5f;
-            
-            p.startSize = 3 + rand.nextFloat() * 2;
-            p.endSize = 0;
-            p.alpha = 0.6f;
-            p.alphaDelta = 0.05f;
-            p.color = color;
-            p.life = p.maxLife = 30;
-            p.type = ParticleType.CIRCLE;
-            
-            activeParticles.add(p);
-        }
-    }
-    
-    public void createPowerUpEffect(float x, float y, Color color) {
-        if (activeParticles.size() + 30 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        
-        // Central glow
-        Particle glow = createBaseParticle();
-        glow.x = x;
-        glow.y = y;
-        glow.type = ParticleType.GLOW;
-        glow.startSize = 15;
-        glow.endSize = 0;
-        glow.alpha = 0.7f;
-        glow.alphaDelta = 0.1f;
-        glow.color = color;
-        glow.life = glow.maxLife = 20;
-        activeParticles.add(glow);
-        
-        // Orbiting particles
-        for (int i = 0; i < 20; i++) {
-            Particle p = createBaseParticle();
-            double angle = rand.nextDouble() * Math.PI * 2;
-            float distance = 10 + rand.nextFloat() * 20;
-            p.x = x + (float)Math.cos(angle) * distance;
-            p.y = y + (float)Math.sin(angle) * distance;
-            
-            // Orbit velocity
-            p.dx = (float)Math.cos(angle + Math.PI/2) * 2;
-            p.dy = (float)Math.sin(angle + Math.PI/2) * 2;
-            
-            p.startSize = 1.5f + rand.nextFloat() * 2;
-            p.endSize = 0;
-            p.alpha = 0.8f;
-            p.alphaDelta = 0.03f;
-            p.color = color.brighter();
-            p.life = p.maxLife = 40 + rand.nextFloat() * 20;
-            p.type = rand.nextBoolean() ? ParticleType.CIRCLE : ParticleType.STAR;
-            p.gravity = 0;
-            
-            activeParticles.add(p);
-        }
-    }
-    
-    private Particle createBaseParticle() {
-        Particle p = new Particle();
-        p.active = true;
-        p.rotation = 0;
-        p.rotationSpeed = 0;
-        p.gravity = 0.2f;
-        p.drag = 0.98f;
-        p.endColor = null;
-        p.type = ParticleType.CIRCLE;
-        return p;
-    }
-    
-    public void clear() {
-        activeParticles.clear();
-    }
-    
-    public int getActiveParticleCount() {
-        return activeParticles.size();
-    }
-    
-    public void createLargeExplosion(float x, float y, Color primary, Color secondary) {
-        createExplosion(x, y, 40, primary);
-        createExplosion(x, y, 20, secondary);
-        createExplosion(x, y + 10, 15, primary.brighter());
-    }
-    
-    public void createHitEffect(float x, float y, float damage, Color color) {
-        int count = (int)(5 + damage / 2);
-        createExplosion(x, y, Math.min(count, 15), color);
-    }
-    
-    public void createUpgradeEffect(float x, float y, Color color) {
-        createPowerUpEffect(x, y, color);
-    }
-    
-    public void createDashEffect(float x, float y, float dx, float dy) {
-        if (activeParticles.size() + 5 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        for (int i = 0; i < 5; i++) {
-            Particle p = createBaseParticle();
-            p.x = x + (rand.nextFloat() - 0.5f) * 10;
-            p.y = y + (rand.nextFloat() - 0.5f) * 10;
-            p.type = ParticleType.TRAIL;
-            
-            p.dx = -dx * 0.3f;
-            p.dy = -dy * 0.3f;
-            p.startX = p.x - dx * 3;
-            p.startY = p.y - dy * 3;
-            
-            p.size = 2 + rand.nextFloat() * 2;
-            p.alpha = 0.6f;
-            p.alphaDelta = 0.1f;
-            p.color = new Color(100, 150, 255);
-            p.life = p.maxLife = 15;
-            p.gravity = 0;
-            
-            activeParticles.add(p);
-        }
-    }
-    
-    public void createEngineTrail(float x, float y, Color color) {
-        if (activeParticles.size() + 3 > MAX_PARTICLES) return;
-        
-        Random rand = new Random();
-        for (int i = 0; i < 3; i++) {
-            Particle p = createBaseParticle();
-            p.x = x + (rand.nextFloat() - 0.5f) * 6;
-            p.y = y;
-            p.type = ParticleType.GLOW;
-            
-            p.dx = (rand.nextFloat() - 0.5f) * 0.8f;
-            p.dy = 1.0f + rand.nextFloat() * 0.5f;
-            
-            p.startSize = 3 + rand.nextFloat() * 3;
-            p.endSize = 0.5f;
-            p.size = p.startSize;
-            p.alpha = 0.7f;
-            p.alphaDelta = 0.03f;
-            p.color = color;
-            p.endColor = new Color(255, 50, 0);
-            p.life = p.maxLife = 20 + rand.nextFloat() * 15;
-            p.gravity = -0.1f;
-            p.drag = 0.95f;
-            
-            activeParticles.add(p);
-        }
+
+    public static Color shade(Color c, double k) {
+        return new Color((int) Math.min(255, c.getRed() * k), (int) Math.min(255, c.getGreen() * k), (int) Math.min(255, c.getBlue() * k));
     }
 }
