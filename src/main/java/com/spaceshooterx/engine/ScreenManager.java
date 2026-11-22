@@ -5,26 +5,30 @@ import com.spaceshooterx.audio.SoundManager;
 import com.spaceshooterx.core.GameConfig;
 import com.spaceshooterx.gfx.Assets;
 import com.spaceshooterx.gfx.Draw;
+import com.spaceshooterx.gfx.Images;
 import com.spaceshooterx.gfx.Theme;
 
 import java.awt.*;
-import java.awt.geom.Path2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Owns the screen stack, the transition between screens (a diagonal wipe through black) and the global
- * toast notifications shown above everything.
+ * Owns the screen stack, the transition between screens (a crossfade: a snapshot of the old screen fades
+ * and drifts forward over the new one, never through black) and the global toast notifications.
  */
 public final class ScreenManager {
-    private static final double OUT = 0.28, IN = 0.34;
+    private static final double FADE = 0.38;
 
     private final GameApp app;
     private final List<Screen> stack = new ArrayList<>();
     private Screen pending;
     private boolean pendingClear;
-    private double transition = -1; // <0 idle, 0..OUT fading out, OUT..OUT+IN fading in
+    private double transition = -1; // <0 idle, 0..FADE crossfading
+    private boolean snapshotWanted;  // go() was called; the next render captures the old screen
+    private BufferedImage snapshot;
     private final ArrayDeque<Toast> toasts = new ArrayDeque<>();
     private Toast activeToast;
 
@@ -34,14 +38,13 @@ public final class ScreenManager {
 
     public Screen top() { return stack.isEmpty() ? null : stack.get(stack.size() - 1); }
 
-    public boolean transitioning() { return transition >= 0; }
+    public boolean transitioning() { return transition >= 0 || pending != null; }
 
-    /** Replaces the whole stack with {@code next}, with the wipe transition. */
+    /** Replaces the whole stack with {@code next}, crossfading from the current screen. */
     public void go(Screen next) {
-        if (transition >= 0 && transition < OUT) { pending = next; pendingClear = true; return; }
         pending = next;
         pendingClear = true;
-        transition = 0;
+        snapshotWanted = true;
     }
 
     /** Replaces the whole stack immediately (no transition). */
@@ -81,21 +84,25 @@ public final class ScreenManager {
     private double toastTime;
 
     public void update(double dt) {
-        if (transition >= 0) {
-            double before = transition;
-            transition += dt;
-            if (before < OUT && transition >= OUT && pending != null) {
-                if (pendingClear) {
-                    for (int i = stack.size() - 1; i >= 0; i--) stack.get(i).exit();
-                    stack.clear();
-                }
-                stack.add(pending);
-                pending.enter();
-                pending = null;
-                app.input().consume();
-                applyMusic();
+        // switch once the old screen has been captured (or straight away if nothing was ever drawn)
+        if (pending != null && (!snapshotWanted || stack.isEmpty())) {
+            if (pendingClear) {
+                for (int i = stack.size() - 1; i >= 0; i--) stack.get(i).exit();
+                stack.clear();
             }
-            if (transition >= OUT + IN) transition = -1;
+            stack.add(pending);
+            pending.enter();
+            pending = null;
+            snapshotWanted = false;
+            app.input().consume();
+            applyMusic();
+            transition = snapshot != null ? 0 : -1;
+        } else if (transition >= 0) {
+            transition += dt;
+            if (transition >= FADE) {
+                transition = -1;
+                snapshot = null;
+            }
         }
         int n = stack.size();
         for (int i = 0; i < n && i < stack.size(); i++) {
@@ -113,36 +120,46 @@ public final class ScreenManager {
     }
 
     public void render(Graphics2D g) {
+        if (snapshotWanted && !stack.isEmpty()) {
+            // capture exactly what is on screen now (including a crossfade still in progress)
+            BufferedImage img = Images.opaque(GameConfig.WIDTH, GameConfig.HEIGHT);
+            Graphics2D sg = img.createGraphics();
+            sg.setRenderingHints(g.getRenderingHints());
+            sg.setColor(Theme.BG);
+            sg.fillRect(0, 0, GameConfig.WIDTH, GameConfig.HEIGHT);
+            renderStack(sg);
+            sg.dispose();
+            snapshot = img;
+            snapshotWanted = false;
+        }
+        renderStack(g);
+        renderToast(g);
+    }
+
+    private void renderStack(Graphics2D g) {
         int base = 0;
         for (int i = stack.size() - 1; i >= 0; i--) {
             if (!stack.get(i).overlay()) { base = i; break; }
         }
         for (int i = base; i < stack.size(); i++) stack.get(i).render(g);
-        renderToast(g);
-        if (transition >= 0) renderWipe(g);
+        if (transition >= 0 && snapshot != null) renderCrossfade(g);
     }
 
-    private void renderWipe(Graphics2D g) {
-        double p;
-        if (transition < OUT) p = Ease.inCubic(transition / OUT);
-        else p = 1 - Ease.outCubic((transition - OUT) / IN);
+    /** The old screen fades out while drifting slightly towards the viewer, revealing the new one beneath. */
+    private void renderCrossfade(Graphics2D g) {
+        double p = Ease.outCubic(Math.min(1, transition / FADE));
+        float alpha = (float) (1 - p);
+        if (alpha <= 0.01f) return;
+        double scale = 1 + 0.035 * p;
         int w = GameConfig.WIDTH, h = GameConfig.HEIGHT;
-        double slant = 260;
-        double edge = -slant + (w + slant * 2) * p;
-        Path2D.Double poly = new Path2D.Double();
-        poly.moveTo(-10, -10);
-        poly.lineTo(edge + slant, -10);
-        poly.lineTo(edge, h + 10);
-        poly.lineTo(-10, h + 10);
-        poly.closePath();
-        g.setColor(Theme.BG);
-        g.fill(poly);
-        // glowing leading edge
-        g.setStroke(Draw.stroke(3));
-        g.setColor(Theme.a(Theme.CYAN, 0.8 * Math.sin(p * Math.PI)));
-        g.drawLine((int) (edge + slant), -10, (int) edge, h + 10);
-        g.setColor(Theme.a(Theme.MAGENTA, 0.5 * Math.sin(p * Math.PI)));
-        g.drawLine((int) (edge + slant - 10), -10, (int) edge - 10, h + 10);
+        Composite oc = g.getComposite();
+        AffineTransform ot = g.getTransform();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        g.translate(w / 2.0, h / 2.0);
+        g.scale(scale, scale);
+        g.drawImage(snapshot, -w / 2, -h / 2, null);
+        g.setTransform(ot);
+        g.setComposite(oc);
     }
 
     private void renderToast(Graphics2D g) {

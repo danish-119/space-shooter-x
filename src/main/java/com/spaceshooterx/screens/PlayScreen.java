@@ -41,7 +41,7 @@ public final class PlayScreen extends Screen {
 
     @Override
     public void enter() {
-        // built while the transition wipe covers the screen, so any loading cost is invisible
+        // built while the old screen is still shown (the crossfade starts afterwards), so loading cost is hidden
         Sector s = stage != null ? stage.sector : Sector.KEPLER;
         Assets.warmSector(s);
         world = new World(stage != null ? World.Mode.CAMPAIGN : World.Mode.SURVIVAL, stage, Loadout.from(app.profile()), app.settings());
