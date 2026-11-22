@@ -54,6 +54,7 @@ public final class ManualScreen extends MenuScreen {
     public static final String EMAIL = "mdanish.software.dev@gmail.com";
     public static final String LINKEDIN = "https://www.linkedin.com/in/danish-119gb/";
     public static final String GITHUB = "https://github.com/danish-119";
+    private static final double CONTACT_W = 260, CONTACT_GAP = 20, CONTACT_Y = 466;
 
     @Override protected void tick(double dt, boolean handled) {
         if (tabs.update(dt, app.input(), focused)) rebuild();
@@ -64,12 +65,13 @@ public final class ManualScreen extends MenuScreen {
         ui.clear();
         addBackButton();
         if (tabs.index() == 4) {
-            double bw = 230, gap = 16, bx = W / 2.0 - (bw * 3 + gap * 2) / 2, by = 560;
-            ui.add(com.spaceshooterx.ui.Button.of(bx, by, bw, 46, "EMAIL", "info", com.spaceshooterx.ui.Button.Style.SECONDARY,
+            // keep in sync with the captions drawn under them in credits()
+            double bw = CONTACT_W, gap = CONTACT_GAP, bx = W / 2.0 - (bw * 3 + gap * 2) / 2, by = CONTACT_Y;
+            ui.add(com.spaceshooterx.ui.Button.of(bx, by, bw, 46, "EMAIL", "mail", com.spaceshooterx.ui.Button.Style.SECONDARY,
                 () -> open("mailto:" + EMAIL))).hint = EMAIL;
-            ui.add(com.spaceshooterx.ui.Button.of(bx + bw + gap, by, bw, 46, "LINKEDIN", "next", com.spaceshooterx.ui.Button.Style.SECONDARY,
+            ui.add(com.spaceshooterx.ui.Button.of(bx + bw + gap, by, bw, 46, "LINKEDIN", "profile", com.spaceshooterx.ui.Button.Style.SECONDARY,
                 () -> open(LINKEDIN))).hint = LINKEDIN;
-            ui.add(com.spaceshooterx.ui.Button.of(bx + (bw + gap) * 2, by, bw, 46, "GITHUB", "next", com.spaceshooterx.ui.Button.Style.SECONDARY,
+            ui.add(com.spaceshooterx.ui.Button.of(bx + (bw + gap) * 2, by, bw, 46, "GITHUB", "code", com.spaceshooterx.ui.Button.Style.SECONDARY,
                 () -> open(GITHUB))).hint = GITHUB;
         }
         ui.setFocus(backButton);
@@ -169,21 +171,25 @@ public final class ManualScreen extends MenuScreen {
     private void credits(Graphics2D g, double x, double y, double w, double h) {
         double cx = x + w / 2;
         com.spaceshooterx.gfx.Sprite emblem = Assets.emblem(150, true);
-        emblem.draw(g, emblem.frame(time), cx, y + 96, 0, 0.75);
+        emblem.draw(g, emblem.frame(time), cx, y + 74, 0, 0.6);
         com.spaceshooterx.gfx.Sprite word = Draw.glowText("SPACE SHOOTER X", Theme.display(34), Color.WHITE, Theme.CYAN, 10);
-        word.draw(g, cx, y + 196);
-        Draw.spaced(g, "A GAME BY", Theme.bold(14), Theme.TEXT_3, cx, y + 250, 4, Draw.CENTER);
+        word.draw(g, cx, y + 160);
+        Draw.spaced(g, "A GAME BY", Theme.bold(14), Theme.TEXT_3, cx, y + 206, 4, Draw.CENTER);
         com.spaceshooterx.gfx.Sprite name = Draw.glowText("MUHAMMAD DANISH", Theme.display(30), Color.WHITE, Theme.MAGENTA, 10);
-        name.draw(g, cx, y + 286);
-        Draw.text(g, "Game design  ·  Programming  ·  Art  ·  Music and sound", Theme.semi(17), Theme.TEXT_2, cx, y + 330, Draw.CENTER);
-        Draw.divider(g, cx - 260, y + 356, 520, Theme.PANEL_EDGE);
+        name.draw(g, cx, y + 240);
+        Draw.text(g, "Game design  ·  Programming  ·  Art  ·  Music and sound", Theme.semi(17), Theme.TEXT_2, cx, y + 280, Draw.CENTER);
+        // contact buttons sit at CONTACT_Y (added in rebuild); each gets its address written underneath
+        double bx = W / 2.0 - (CONTACT_W * 3 + CONTACT_GAP * 2) / 2, capY = CONTACT_Y + 46 + 22;
+        String[] caps = { EMAIL, "linkedin.com/in/danish-119gb", "github.com/danish-119" };
+        for (int i = 0; i < 3; i++) {
+            Draw.text(g, caps[i], Theme.semi(14), Theme.CYAN, bx + i * (CONTACT_W + CONTACT_GAP) + CONTACT_W / 2, capY, Draw.CENTER);
+        }
+        Draw.divider(g, cx - 260, y + 386, 520, Theme.PANEL_EDGE);
         Draw.text(g, "Built in pure Java with no external libraries. Every ship, enemy and icon is an original SVG;",
-            Theme.medium(15), Theme.TEXT_3, cx, y + 404, Draw.CENTER);
-        Draw.text(g, "every sound effect and music track is synthesised by the game itself.", Theme.medium(15), Theme.TEXT_3, cx, y + 422, Draw.CENTER);
+            Theme.medium(15), Theme.TEXT_3, cx, y + 412, Draw.CENTER);
+        Draw.text(g, "every sound effect and music track is synthesised by the game itself.", Theme.medium(15), Theme.TEXT_3, cx, y + 431, Draw.CENTER);
         Draw.text(g, "Fonts: Audiowide by Astigmatic, Rajdhani by Indian Type Foundry (SIL Open Font License 1.1)",
-            Theme.medium(14), Theme.TEXT_3, cx, y + 448, Draw.CENTER);
-        Draw.text(g, EMAIL + "   ·   linkedin.com/in/danish-119gb   ·   github.com/danish-119",
-            Theme.semi(15), Theme.CYAN, cx, y + 372, Draw.CENTER);
+            Theme.medium(14), Theme.TEXT_3, cx, y + 454, Draw.CENTER);
     }
 
     private void bestiary(Graphics2D g, double x, double y) {
