@@ -1,537 +1,366 @@
 package com.spaceshooterx.entities;
 
-import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
+import com.spaceshooterx.audio.Sfx;
 import com.spaceshooterx.audio.SoundManager;
-import com.spaceshooterx.core.Difficulty;
 import com.spaceshooterx.core.GameConfig;
-import com.spaceshooterx.effects.ParticleSystem;
-import com.spaceshooterx.util.ImageUtils;
+import com.spaceshooterx.data.EnemyKind;
+import com.spaceshooterx.engine.Ease;
+import com.spaceshooterx.game.World;
+import com.spaceshooterx.gfx.Assets;
+import com.spaceshooterx.gfx.BulletArt;
+import com.spaceshooterx.gfx.Draw;
+import com.spaceshooterx.gfx.Sprite;
+import com.spaceshooterx.gfx.Theme;
 
-public class Enemy {
-    // Sprite
-    private static BufferedImage enemySprite;
-    
-    // Basic properties
-    protected float x, y;
-    protected float dx, dy;
-    protected float health;
-    protected float maxHealth;
-    protected int scoreValue = GameConfig.ENEMY_SCORE_VALUE;
-    
-    // Combat
-    protected int attackDamage = GameConfig.ENEMY_BASE_DAMAGE;
-    protected float attackSpeed = 1.0f;
-    protected float bulletSpeed = GameConfig.ENEMY_BULLET_SPEED;
-    protected long lastShotTime;
-    protected long lastTargetTime;
-    
-    // Visual
-    protected Color color = new Color(GameConfig.ENEMY_COLOR_R, GameConfig.ENEMY_COLOR_G, GameConfig.ENEMY_COLOR_B);
-    protected Color targetColor = Color.RED;
-    
-    // State
-    protected boolean isAlive = true;
-    protected boolean isAttacking = false;
-    protected boolean isTargeting = false;
-    
-    // World references
-    protected List<EnemyBullet> worldBullets;
-    protected List<Enemy> worldEnemies;
-    
-    // Drop chances
-    protected float heartDropChance = GameConfig.HEART_DROP_CHANCE;
-    protected float shieldDropChance = GameConfig.SHIELD_DROP_CHANCE;
-    
-    // Difficulty
-    private Difficulty difficulty;
-    
-    // Movement properties - ENHANCED FOR BETTER BOUNDS CONTROL
-    private float zigzagOffset = 0;
-    private float zigzagSpeed = GameConfig.ENEMY_ZIGZAG_SPEED;
-    private float zigzagAmplitude = GameConfig.ENEMY_ZIGZAG_AMPLITUDE;
-    private float baseSpeed = GameConfig.ENEMY_BASE_SPEED;
-    private float minY = GameConfig.ENEMY_MIN_Y;
-    private float maxY = GameConfig.HEIGHT * GameConfig.ENEMY_MAX_Y_PERCENT;
-    private float boundaryMargin = GameConfig.ENEMY_BOUNDARY_MARGIN;
-    private int directionChangeCooldown = 0;
-    private int directionChangeDelay = GameConfig.ENEMY_DIRECTION_CHANGE_DELAY;
-    private int stateTimer = 0;
-    private int stateDuration = GameConfig.ENEMY_STATE_DURATION;
-    private int level = 1;
-    
-    public Enemy(float x, float y, Difficulty difficulty, int level) {
-        this.x = x;
-        this.y = y;
-        this.difficulty = difficulty != null ? difficulty : Difficulty.NORMAL;
-        this.level = Math.max(1, level);
-        
-        // Calculate level scaling using GameConfig
-        float levelScale = 1.0f + ((this.level - 1) * GameConfig.LEVEL_STAT_INCREASE);
-        
-        // Apply difficulty multipliers to base stats with level scaling
-        this.maxHealth = GameConfig.ENEMY_BASE_HEALTH * (float)this.difficulty.getEnemyHealthMultiplier() * levelScale;
-        this.health = maxHealth;
-        this.attackDamage = (int)(GameConfig.ENEMY_BASE_DAMAGE * this.difficulty.getEnemyDamageMultiplier() * levelScale);
-        
-        // Apply speed multiplier with level scaling
-        double speedMult = this.difficulty.getSpeedMultiplier() * Math.min(GameConfig.LEVEL_SPEED_CAP, levelScale);
-        baseSpeed = (1.2f + (float)Math.random() * 0.6f) * (float)speedMult;
-        
-        // Initial velocity - start with slight horizontal movement
-        dx = (Math.random() < 0.5 ? 1 : -1) * baseSpeed;
-        dy = 0.5f * (float)speedMult; // Very slow downward movement
-        
-        // Randomize movement parameters slightly
-        zigzagSpeed = (0.04f + (float)Math.random() * 0.02f) * (float)speedMult;
-        zigzagAmplitude = 2.0f + (float)Math.random() * 2.0f;
-        
-        // Random initial offset for varied movement patterns
-        zigzagOffset = (float)(Math.random() * Math.PI * 2);
-        
-        // Load sprite if not already loaded
-        if (enemySprite == null) {
-            loadSprite();
-        }
-    }
-    
-    public Enemy(float x, float y, Difficulty difficulty) {
-        this(x, y, difficulty, 1);
-    }
-    
-    public Enemy(Difficulty difficulty, int level) {
-        // Spawn at random x position near top with level
-        this((float)(Math.random() * (GameConfig.WIDTH - 80) + 40), -30, difficulty, level);
-    }
-    
-    public Enemy(Difficulty difficulty) {
-        // Spawn at random x position near top
-        this((float)(Math.random() * (GameConfig.WIDTH - 80) + 40), -30, difficulty, 1);
-    }
-    
-    public Enemy() {
-        // Default constructor for backward compatibility
-        this(Difficulty.NORMAL);
-    }
-    
-    private void loadSprite() {
-        try {
-            // Try to load enemy sprite
-            enemySprite = ImageUtils.loadImage("/Inventory/spaceship.png");
-            if (enemySprite != null) {
-                enemySprite = ImageUtils.resizeImage(enemySprite, 40, 40);
-            } else {
-                // Try alternative path
-                enemySprite = ImageUtils.loadImage("/Inventory/enemy.png");
-                if (enemySprite != null) {
-                    enemySprite = ImageUtils.resizeImage(enemySprite, 40, 40);
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Could not load enemy sprite: " + e.getMessage());
-            enemySprite = null; // Will use fallback drawing
-        }
-    }
-    
-    public void update(float deltaTime, Player player, List<EnemyBullet> bulletList, List<Enemy> enemyList) {
-        this.worldBullets = bulletList;
-        this.worldEnemies = enemyList;
-        
-        if (!isAlive) return;
-        
-        // Update timers
-        stateTimer++;
-        if (directionChangeCooldown > 0) {
-            directionChangeCooldown--;
-        }
-        
-        // Update movement
-        updateMovement(deltaTime, player);
-        
-        // Check if targeting player
-        updateTargeting(player);
-        
-        // Update attack
-        updateAttack(deltaTime, player);
-        
-        // Update position
-        x += dx * deltaTime * 60;
-        y += dy * deltaTime * 60;
-        
-        // Enforce boundaries with bounce-back
-        enforceBoundaries();
-        
-        // Update health indicator color based on health
-        updateVisuals();
-    }
-    
-    private void updateMovement(float deltaTime, Player player) {
-        // Update zigzag offset
-        zigzagOffset += zigzagSpeed * deltaTime * 60;
-        
-        // Basic zigzag movement
-        float horizontalMovement = (float)Math.sin(zigzagOffset) * zigzagAmplitude;
-        
-        // Apply different movement based on position
-        if (y < minY) {
-            // Too high - move down more
-            dy = 1.5f;
-            dx = horizontalMovement;
-        } else if (y > maxY) {
-            // Too low - move up or stay in place
-            dy = -0.8f;
-            dx = horizontalMovement * 0.7f;
-        } else {
-            // Normal movement zone - slight downward drift with zigzag
-            dy = 0.5f;
-            dx = horizontalMovement;
-            
-            // Add occasional direction changes
-            if (directionChangeCooldown <= 0 && Math.random() < 0.02) {
-                dx = -dx * 1.2f; // Reverse and speed up
-                directionChangeCooldown = directionChangeDelay;
-            }
-        }
-        
-        // Avoid other enemies
-        if (worldEnemies != null) {
-            for (Enemy other : worldEnemies) {
-                if (other == this || !other.isAlive()) continue;
-                
-                float distX = x - other.getX();
-                float distY = y - other.getY();
-                float distance = (float)Math.sqrt(distX * distX + distY * distY);
-                
-                // If too close, push away
-                if (distance < 60 && distance > 0) {
-                    float pushStrength = 0.5f;
-                    dx += (distX / distance) * pushStrength;
-                    dy += (distY / distance) * pushStrength * 0.5f;
-                }
-            }
-        }
-        
-        // Simple player avoidance if too close
-        if (player != null) {
-            float distX = x - player.getX();
-            float distY = y - player.getY();
-            float distance = (float)Math.sqrt(distX * distX + distY * distY);
-            
-            if (distance < 100) {
-                // Move away from player
-                float avoidStrength = 0.8f;
-                dx += (distX / distance) * avoidStrength;
-                dy += (distY / distance) * avoidStrength * 0.5f;
-            }
-        }
-        
-        // Speed limits
-        float maxSpeed = 3.0f;
-        float currentSpeed = (float)Math.sqrt(dx * dx + dy * dy);
-        if (currentSpeed > maxSpeed) {
-            dx = (dx / currentSpeed) * maxSpeed;
-            dy = (dy / currentSpeed) * maxSpeed;
-        }
-    }
-    
-    private void enforceBoundaries() {
-        // Horizontal boundaries - bounce back from edges
-        if (x < boundaryMargin) {
-            x = boundaryMargin;
-            dx = Math.abs(dx) * 0.8f; // Bounce back and slow down
-        } else if (x > GameConfig.WIDTH - 40 - boundaryMargin) {
-            x = GameConfig.WIDTH - 40 - boundaryMargin;
-            dx = -Math.abs(dx) * 0.8f; // Bounce back and slow down
-        }
-        
-        // Vertical boundaries - don't go too high or too low
-        if (y < minY) {
-            y = minY;
-            dy = Math.abs(dy) * 0.5f; // Slow down upward movement
-        } else if (y > maxY) {
-            y = maxY;
-            dy = -Math.abs(dy) * 0.5f; // Push upward
-        }
-        
-        // Prevent getting stuck at top or bottom
-        if (y < minY + 10 && dy < 0) {
-            dy = 0.5f; // Force downward if stuck at top
-        }
-        if (y > maxY - 10 && dy > 0) {
-            dy = -0.5f; // Force upward if stuck at bottom
-        }
-    }
-    
-    private void updateVisuals() {
-        // Update color based on health
-        float healthPercent = health / maxHealth;
-        if (healthPercent > 0.6f) {
-            color = new Color(255, 100, 100); // Healthy red
-        } else if (healthPercent > 0.3f) {
-            color = new Color(255, 150, 50); // Damaged orange
-        } else {
-            color = new Color(255, 50, 50); // Critical dark red
-        }
-    }
-    
-    private void updateTargeting(Player player) {
-        if (player == null) return;
-        
-        float dx = Math.abs(player.getX() - x);
-        float dy = player.getY() - y;
-        
-        // Calculate horizontal shooting range (150% of screen width)
-        float horizontalRange = GameConfig.WIDTH * GameConfig.ENEMY_SHOOT_WIDTH_MULTIPLIER;
-        
-        // Check if player is below enemy and within vertical range
-        boolean inHeightRange = dy > 0 && dy < GameConfig.ENEMY_SHOOT_HEIGHT_RANGE;
-        
-        // Check if within horizontal range
-        boolean inWidthRange = dx < horizontalRange;
-        
-        // Start attacking if in both ranges
-        isAttacking = inHeightRange && inWidthRange;
-        
-        // Show targeting indicator if close (200 pixels total distance)
-        float distance = (float)Math.sqrt(dx * dx + dy * dy);
-        isTargeting = distance < 200;
-        
-        if (isTargeting) {
-            lastTargetTime = System.currentTimeMillis();
-        }
-    }
-    
-    private void updateAttack(float deltaTime, Player player) {
-        if (player == null || !isAttacking) return;
-        
-        long currentTime = System.currentTimeMillis();
-        // Use difficulty-based fire cooldown
-        long shootInterval = difficulty.getEnemyFireCooldownMs();
-        
-        if (currentTime - lastShotTime > shootInterval) {
-            attack(player);
-            lastShotTime = currentTime;
-        }
-    }
-    
-    private void attack(Player player) {
-        if (player == null) return;
-        
-        // Shoot slightly towards player
-        float playerX = player.getX() + player.getWidth() / 2;
-        float playerY = player.getY();
-        
-        float angleX = playerX - (x + 20);
-        float angleY = playerY - (y + 20);
-        float distance = (float)Math.sqrt(angleX * angleX + angleY * angleY);
-        
-        // Normalize and scale to bullet speed
-        if (distance > 0) {
-            angleX = (angleX / distance) * bulletSpeed * 0.3f; // Slight homing
-            angleY = (angleY / distance) * bulletSpeed;
-        }
-        
-        // Add slight spread
-        float spread = (float)(Math.random() - 0.5) * 0.5f;
-        
-        EnemyBullet bullet = new EnemyBullet(
-            x + 20 - 3, y + 20,
-            angleX + spread, bulletSpeed + spread,
-            attackDamage,
-            color,
-            "basic"
-        );
-        
-        if (worldBullets != null) {
-            worldBullets.add(bullet);
-        }
-        
-        // Create muzzle flash
-        ParticleSystem.getInstance().createMuzzleFlash(
-            x + 20, y + 20,
-            angleX, bulletSpeed,
-            color
-        );
-        
-        SoundManager.playSound(SoundManager.SoundType.ENEMY_SHOOT_SMALL, 0.6f, 1.0f);
-    }
-    
-    public void draw(Graphics2D g2d) {
-        if (!isAlive) return;
-        
-        // Draw targeting indicator if close to player
-        if (isTargeting && System.currentTimeMillis() - lastTargetTime < 500) {
-            drawTargetingIndicator(g2d);
-        }
-        
-        // Draw enemy
-        drawSpaceship(g2d);
-        
-        // Draw health bar
-        drawHealthBar(g2d);
-    }
-    
-    private void drawSpaceship(Graphics2D g2d) {
-        if (enemySprite != null) {
-            // Draw the sprite with rotation based on movement
-            float angle = (float)Math.atan2(dy, dx);
-            Graphics2D g = (Graphics2D) g2d.create();
-            g.rotate(angle, x + 20, y + 20);
-            g.drawImage(enemySprite, (int)x, (int)y, null);
-            g.dispose();
-        } else {
-            // Fallback: Draw spaceship as a triangle
-            int[] xPoints = {(int)x + 20, (int)x + 40, (int)x};
-            int[] yPoints = {(int)y, (int)y + 40, (int)y + 40};
-            
-            g2d.setColor(color);
-            g2d.fillPolygon(xPoints, yPoints, 3);
-            
-            // Add engine glow
-            g2d.setColor(new Color(255, 200, 100, 150));
-            g2d.fillRect((int)x + 15, (int)y + 40, 10, 8);
-            
-            g2d.setColor(color.darker());
-            g2d.setStroke(new BasicStroke(2));
-            g2d.drawPolygon(xPoints, yPoints, 3);
-        }
-    }
-    
-    private void drawTargetingIndicator(Graphics2D g2d) {
-        // Draw a red circle around enemy when targeting
-        int centerX = (int)x + 20;
-        int centerY = (int)y + 20;
-        
-        // Pulsing effect
-        float pulse = 0.5f + 0.5f * (float)Math.sin(System.currentTimeMillis() / 200.0);
-        int alpha = (int)(pulse * 150);
-        
-        // Outer circle
-        g2d.setColor(new Color(255, 0, 0, alpha));
-        g2d.setStroke(new BasicStroke(2));
-        g2d.drawOval(centerX - 25, centerY - 25, 50, 50);
-        
-        // Inner targeting lines
-        g2d.setColor(new Color(255, 100, 100, 200));
-        g2d.drawLine(centerX - 15, centerY, centerX - 5, centerY);
-        g2d.drawLine(centerX + 5, centerY, centerX + 15, centerY);
-        g2d.drawLine(centerX, centerY - 15, centerX, centerY - 5);
-        g2d.drawLine(centerX, centerY + 5, centerX, centerY + 15);
-    }
-    
-    private void drawHealthBar(Graphics2D g2d) {
-        int barWidth = 40;
-        int barHeight = 5;
-        int barX = (int)x;
-        int barY = (int)y - 10;
-        
-        // Background
-        g2d.setColor(new Color(0, 0, 0, 150));
-        g2d.fillRect(barX, barY, barWidth, barHeight);
-        
-        // Health
-        float healthPercent = health / maxHealth;
-        int fillWidth = (int)(barWidth * healthPercent);
-        
-        if (healthPercent > 0.6f) {
-            g2d.setColor(Color.GREEN);
-        } else if (healthPercent > 0.3f) {
-            g2d.setColor(Color.YELLOW);
-        } else {
-            g2d.setColor(Color.RED);
-        }
-        
-        g2d.fillRect(barX, barY, fillWidth, barHeight);
-        
-        // Border
-        g2d.setColor(Color.WHITE);
-        g2d.setStroke(new BasicStroke(1));
-        g2d.drawRect(barX, barY, barWidth, barHeight);
-    }
-    
-    public boolean takeDamage(float damage) {
-        if (!isAlive) return false;
-        
-        health -= damage;
-        
-        // Create hit effect
-        ParticleSystem.getInstance().createHitEffect(
-            x + 20, y + 20,
-            damage,
-            color
-        );
-        
-        SoundManager.playSound(SoundManager.SoundType.ENEMY_HIT, 0.5f, 1.0f);
-        
-        // Check if dead
-        if (health <= 0) {
-            die();
-            return true;
-        }
-        
-        // Flash white when hit
-        ParticleSystem.getInstance().createExplosion(
-            x + 20, y + 20,
-            10,
-            Color.WHITE
-        );
-        
-        return false;
-    }
-    
-    private void die() {
-        isAlive = false;
-        
-        // Create explosion
-        ParticleSystem.getInstance().createLargeExplosion(
-            x + 20, y + 20,
-            color,
-            Color.ORANGE
-        );
-        
-        SoundManager.playSound(SoundManager.SoundType.ENEMY_EXPLOSION_SMALL, 1.0f, 1.0f);
-        
-        // Drop items based on chance
-        dropItems();
-    }
-    
-    private void dropItems() {
-        Random rand = new Random();
-        
-        // Check for heart drop
-        if (rand.nextFloat() < heartDropChance) {
-            dropHeart();
-        }
-        
-        // Check for shield drop
-        if (rand.nextFloat() < shieldDropChance) {
-            dropShield();
-        }
-    }
-    
-    private void dropHeart() {
-    // Currently: Sound only, no actual pickup creation
-    SoundManager.playSound(SoundManager.SoundType.POWERUP_SPAWN, 0.3f, 1.0f);
-    // Needs to create HeartPickup and add it to game world
+import java.awt.*;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
+
+/**
+ * A Xyrr ship. Each kind enters along a path (drop-in, sweep, crossing or launch) and then runs its own
+ * behaviour. All timing uses the enemy time scale so the Chrono Field ability slows them down.
+ */
+public final class Enemy {
+    private static int nextId = 1;
+
+    public enum Entry { DROP, SWEEP, CROSS, LAUNCH }
+
+    public final int id = nextId++;
+    public final EnemyKind kind;
+    public double x, y;
+    public double hp, maxHp;
+    public final double radius;
+    public boolean alive = true;
+    /** Left the screen without being destroyed. */
+    public boolean escaped;
+    public double flash;
+    public double stun;
+    /** Set each frame when a Warden protects this ship. */
+    public boolean warded;
+    public double t;
+
+    private final Entry entry;
+    private double sx, sy, hx, hy, entryDur;
+    private double[] path;     // cubic Bézier control points for SWEEP
+    private boolean entering = true;
+    private double act;        // time since entering finished
+    private double fireTimer;
+    private int burstLeft;
+    private double burstTimer;
+    private int phase;
+    private double dvx, dvy, aimX, aimY;
+    private Beam beam;
+    private int launched;
+    private final double sway;
+    private final Sprite sprite, flashSprite;
+    private boolean warpedIn;
+    private double lastX = Double.NaN, tilt;
+
+    public Enemy(EnemyKind kind, double hpScale, Entry entry) {
+        this.kind = kind;
+        this.entry = entry;
+        this.maxHp = this.hp = kind.hp * hpScale;
+        this.radius = kind.radius;
+        this.sway = Math.random() * Math.PI * 2;
+        this.sprite = Assets.enemy(kind);
+        this.flashSprite = Assets.enemyFlash(kind);
     }
 
-    private void dropShield() {
-        // Same issue - just sound, no actual pickup
-        SoundManager.playSound(SoundManager.SoundType.POWERUP_SPAWN, 0.3f, 1.0f);
+    // ------------------------------------------------------------------ entry setups
+
+    public Enemy dropTo(double startX, double homeX, double homeY, double delay) {
+        sx = startX; sy = -70 - delay * 260;
+        hx = homeX; hy = homeY;
+        x = sx; y = sy;
+        entryDur = 1.3 + delay;
+        return this;
     }
-    
-    // Getters
-    public float getX() { return x; }
-    public float getY() { return y; }
-    public int getScoreValue() { return scoreValue; }
-    public boolean isAlive() { return isAlive; }
-    
-    // Collision bounds
-    public Rectangle getBounds() {
-        return new Rectangle((int)x, (int)y, 40, 40);
+
+    public Enemy sweep(double[] bezier, double duration) {
+        path = bezier;
+        entryDur = duration;
+        x = bezier[0]; y = bezier[1];
+        return this;
+    }
+
+    public Enemy cross(boolean fromLeft, double yLine) {
+        sx = fromLeft ? -80 : GameConfig.WIDTH + 80;
+        hx = fromLeft ? GameConfig.WIDTH + 100 : -100;
+        x = sx; y = yLine; hy = yLine;
+        entryDur = 0;
+        entering = false;
+        return this;
+    }
+
+    public Enemy launch(double fromX, double fromY, double vx, double vy) {
+        x = fromX; y = fromY;
+        dvx = vx; dvy = vy;
+        entryDur = 0.6;
+        return this;
+    }
+
+    // ------------------------------------------------------------------ behaviour
+
+    public void update(double dt, World w) {
+        t += dt;
+        flash = Math.max(0, flash - dt * 9);
+        if (!warpedIn && y > -radius && x > -radius && x < GameConfig.WIDTH + radius) {
+            warpedIn = true;
+            w.particles.shockwave(x, y, radius * 1.6, new Color(255, 110, 90), 0.3);
+        }
+        if (!Double.isNaN(lastX) && dt > 0) {
+            double vx = (x - lastX) / dt;
+            tilt = Ease.approach(tilt, Math.max(-1, Math.min(1, vx / 380)), 8, dt);
+        }
+        lastX = x;
+        if (stun > 0) {
+            stun -= dt;
+            y += 10 * dt;
+            return;
+        }
+        if (entering) {
+            updateEntry(dt, w);
+            return;
+        }
+        act += dt;
+        switch (kind) {
+            case SCOUT -> scout(dt, w);
+            case RAIDER -> raider(dt, w);
+            case GUNSHIP -> gunship(dt, w);
+            case DART -> dart(dt, w);
+            case MINELAYER -> minelayer(dt, w);
+            case LANCER -> lancer(dt, w);
+            case CARRIER -> carrier(dt, w);
+            case WARDEN -> warden(dt, w);
+        }
+        if (y > GameConfig.HEIGHT + 90 || y < -260 || x < -200 || x > GameConfig.WIDTH + 200) {
+            alive = false;
+            escaped = true;
+        }
+    }
+
+    private void updateEntry(double dt, World w) {
+        switch (entry) {
+            case DROP -> {
+                double p = Math.min(1, t / entryDur);
+                double e = Ease.outCubic(p);
+                x = Ease.lerp(sx, hx, e);
+                y = Ease.lerp(sy, hy, e);
+                if (p >= 1) entering = false;
+            }
+            case SWEEP -> {
+                double p = Math.min(1, t / entryDur);
+                double u = 1 - p;
+                x = u * u * u * path[0] + 3 * u * u * p * path[2] + 3 * u * p * p * path[4] + p * p * p * path[6];
+                y = u * u * u * path[1] + 3 * u * u * p * path[3] + 3 * u * p * p * path[5] + p * p * p * path[7];
+                // sweepers shoot occasionally while flying the curve
+                fireTimer -= dt;
+                if (fireTimer <= 0 && y > 40 && y < GameConfig.HEIGHT * 0.6) {
+                    fireTimer = w.fireInterval(2.6) * (0.7 + Math.random() * 0.8);
+                    w.fireEnemyAimed(x, y + 14, 230, BulletArt.ORB, 10, 0);
+                }
+                if (p >= 1) { alive = false; escaped = true; }
+            }
+            case LAUNCH -> {
+                x += dvx * dt;
+                y += dvy * dt;
+                dvx *= Math.exp(-2 * dt);
+                dvy *= Math.exp(-2 * dt);
+                if (t >= entryDur) { entering = false; hx = x; hy = Math.min(GameConfig.HEIGHT * 0.45, y + 60); }
+            }
+            case CROSS -> entering = false;
+        }
+    }
+
+    private void scout(double dt, World w) {
+        y += 55 * dt;
+        x = hx + Math.sin(act * 1.6 + sway) * 70;
+        fireTimer -= dt;
+        if (fireTimer <= 0) {
+            fireTimer = w.fireInterval(2.8) * (0.8 + Math.random() * 0.6);
+            if (y < GameConfig.HEIGHT * 0.65) {
+                w.fireEnemyAimed(x, y + 16, 240, BulletArt.ORB, 10, 0);
+                SoundManager.playAt(Sfx.ENEMY_SHOT, x);
+            }
+        }
+    }
+
+    private void raider(double dt, World w) {
+        x = hx + Math.sin(act * 0.9 + sway) * 180;
+        x = Math.max(60, Math.min(GameConfig.WIDTH - 60, x));
+        y = hy + Math.sin(act * 1.7) * 14 + Math.max(0, act - 14) * 160;
+        burstTimer -= dt;
+        if (burstLeft > 0 && burstTimer <= 0) {
+            burstLeft--;
+            burstTimer = 0.13;
+            w.fireEnemyAimed(x, y + 22, 290, BulletArt.NEEDLE, 9, 0);
+            SoundManager.playAt(Sfx.ENEMY_SHOT, x);
+        }
+        fireTimer -= dt;
+        if (fireTimer <= 0 && act < 14) {
+            fireTimer = w.fireInterval(2.6);
+            burstLeft = 3;
+        }
+    }
+
+    private void gunship(double dt, World w) {
+        x = hx + Math.sin(act * 0.45 + sway) * 90;
+        y = hy + Math.max(0, act - 22) * 90;
+        fireTimer -= dt;
+        if (fireTimer <= 0 && act < 22) {
+            fireTimer = w.fireInterval(3.0);
+            phase++;
+            double base = w.angleToPlayer(x, y + 40);
+            int n = 5 + Math.min(2, w.sectorIndex());
+            for (int i = 0; i < n; i++) {
+                double a = base + (i - (n - 1) / 2.0) * 0.17;
+                w.fireEnemy(x, y + 44, a, 210, BulletArt.ORB, 11);
+            }
+            if (phase % 3 == 0 && w.sectorIndex() >= 2) {
+                for (int i = 0; i < 14; i++) w.fireEnemy(x, y, i * Math.PI * 2 / 14 + act, 160, BulletArt.ORB_BIG, 14);
+            }
+            SoundManager.playAt(Sfx.ENEMY_SHOT_HEAVY, x);
+        }
+    }
+
+    private void dart(double dt, World w) {
+        switch (phase) {
+            case 0 -> { // hover and pick a target
+                y = hy + Math.sin(act * 6) * 3;
+                if (act > 0.5) {
+                    phase = 1;
+                    act = 0;
+                    aimX = w.player.x;
+                    aimY = w.player.y;
+                }
+            }
+            case 1 -> { // telegraph
+                double tx = w.player.x, ty = w.player.y;
+                aimX = Ease.lerp(aimX, tx, Math.min(1, dt * 3));
+                aimY = Ease.lerp(aimY, ty, Math.min(1, dt * 3));
+                if (act > 0.55) {
+                    phase = 2;
+                    double a = Math.atan2(aimY - y, aimX - x);
+                    dvx = Math.cos(a) * 720;
+                    dvy = Math.sin(a) * 720;
+                    SoundManager.playAt(Sfx.DASH, x);
+                }
+            }
+            default -> {
+                x += dvx * dt;
+                y += dvy * dt;
+                w.particles.engineTrail(x, y - 18, new Color(255, 120, 60), 1.2);
+            }
+        }
+    }
+
+    private void minelayer(double dt, World w) {
+        double dir = Math.signum(hx - sx);
+        x += dir * 120 * dt;
+        y = hy + Math.sin(act * 2 + sway) * 10;
+        fireTimer -= dt;
+        if (fireTimer <= 0 && x > 40 && x < GameConfig.WIDTH - 40) {
+            fireTimer = w.fireInterval(1.15);
+            w.addMine(x, y + 20, dir * 30, 60);
+        }
+        if ((dir > 0 && x > GameConfig.WIDTH + 90) || (dir < 0 && x < -90)) { alive = false; escaped = true; }
+    }
+
+    private void lancer(double dt, World w) {
+        x = Ease.approach(x, beam != null && beam.charging() && beam.t < beam.chargeTime - 0.3 ? w.player.x : x, 1.4, dt);
+        x = Math.max(60, Math.min(GameConfig.WIDTH - 60, x));
+        y = hy + Math.sin(act * 1.2) * 8 + Math.max(0, act - 20) * 120;
+        if (beam != null) {
+            beam.x = x;
+            beam.y = y + 34;
+            if (beam.done) beam = null;
+        }
+        fireTimer -= dt;
+        if (fireTimer <= 0 && beam == null && act < 20 && act > 0.6) {
+            fireTimer = w.fireInterval(4.0);
+            beam = w.addBeam(x, y + 34, Math.PI / 2, 14, 1.1, 0.7, 70, new Color(255, 61, 139));
+        }
+    }
+
+    private void carrier(double dt, World w) {
+        x = hx + Math.sin(act * 0.3 + sway) * 60;
+        y = hy + Math.max(0, act - 30) * 60;
+        fireTimer -= dt;
+        if (fireTimer <= 0 && act < 30) {
+            fireTimer = w.fireInterval(3.4);
+            if (launched < 8) {
+                for (int s = -1; s <= 1; s += 2) {
+                    w.launchScout(x + s * 18, y + 50, s * 170, 140);
+                    launched++;
+                }
+            }
+            double base = w.angleToPlayer(x, y);
+            for (int s = -1; s <= 1; s += 2) w.fireEnemy(x + s * 52, y + 30, base + s * 0.12, 200, BulletArt.ORB_BIG, 13);
+            SoundManager.playAt(Sfx.ENEMY_SHOT_HEAVY, x);
+        }
+    }
+
+    private void warden(double dt, World w) {
+        x = hx + Math.sin(act * 0.6 + sway) * 120;
+        y = hy + Math.sin(act * 1.1) * 12 + Math.max(0, act - 24) * 100;
+        fireTimer -= dt;
+        if (fireTimer <= 0 && act < 24) {
+            fireTimer = w.fireInterval(2.8);
+            w.fireEnemyAimed(x, y + 30, 170, BulletArt.ORB_BLUE, 12, 0);
+            w.fireEnemyAimed(x, y + 30, 170, BulletArt.ORB_BLUE, 12, 0.25);
+            w.fireEnemyAimed(x, y + 30, 170, BulletArt.ORB_BLUE, 12, -0.25);
+        }
+    }
+
+    /** Wardens protect allies within this range. */
+    public static final double WARD_RANGE = 250;
+
+    public boolean isEntering() { return entering; }
+
+    public boolean telegraphing() { return kind == EnemyKind.DART && phase == 1; }
+
+    public Beam beam() { return beam; }
+
+    // ------------------------------------------------------------------ render
+
+    public void render(Graphics2D g, double time) {
+        double wob = kind == EnemyKind.DART && phase == 1 ? (Math.random() - 0.5) * 3 : 0;
+        double ang = kind == EnemyKind.CARRIER ? tilt * 0.06 : -tilt * 0.22; // ships face down: bank into the turn
+        sprite.draw(g, sprite.frame(time + id), x + wob, y, ang, 1);
+        if (flash > 0) flashSprite.drawAlpha(g, x, y, 0, ang, 1, (float) Math.min(0.85, flash));
+        if (stun > 0) {
+            g.setStroke(Draw.stroke(1.5));
+            g.setColor(Theme.a(Theme.BLUE, 0.6 + 0.3 * Math.sin(time * 30)));
+            for (int i = 0; i < 3; i++) {
+                double a = time * 8 + i * 2.1, r = radius * 0.9;
+                g.draw(new Line2D.Double(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a + 0.6) * r * 0.6, y + Math.sin(a + 0.6) * r * 0.6));
+            }
+        }
+        if (warded && kind != EnemyKind.WARDEN) {
+            double r = radius + 10 + Math.sin(time * 5) * 2;
+            g.setColor(Theme.a(new Color(80, 190, 255), 0.12));
+            g.fill(new Ellipse2D.Double(x - r, y - r, r * 2, r * 2));
+            g.setStroke(Draw.stroke(1.5));
+            g.setColor(Theme.a(new Color(120, 210, 255), 0.6));
+            g.draw(new Ellipse2D.Double(x - r, y - r, r * 2, r * 2));
+        }
+        if (kind == EnemyKind.DART && phase == 1) {
+            g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 6, 8 }, (float) ((time * 60) % 14)));
+            g.setColor(Theme.a(Theme.RED, 0.55 + 0.4 * Math.sin(time * 40)));
+            g.draw(new Line2D.Double(x, y, aimX, aimY));
+        }
+        // health bar for tougher ships once damaged
+        if (maxHp >= 70 && hp < maxHp) {
+            double bw = Math.min(90, radius * 2.2), bx = x - bw / 2, by = y + radius + 8;
+            g.setColor(Theme.a(Color.BLACK, 0.55));
+            g.fillRect((int) bx - 1, (int) by - 1, (int) bw + 2, 5);
+            g.setColor(warded ? Theme.BLUE : Theme.RED);
+            g.fillRect((int) bx, (int) by, (int) (bw * Math.max(0, hp / maxHp)), 3);
+        }
+    }
+
+    /** Renders the enemy's beam (drawn in a separate pass so beams sit above ships). */
+    public void renderBeam(Graphics2D g, double time) {
+        if (beam != null) beam.render(g, time);
     }
 }
