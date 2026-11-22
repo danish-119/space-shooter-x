@@ -8,7 +8,7 @@ public enum PickupKind {
     REPAIR("repair", "Hull Repair", 40),
     MAGNET("magnet", "Tractor Surge", 40),
     BOMB("bomb", "Nova Bomb", 40),
-    CREDIT("credit", "Credits", 20);
+    CREDIT("credit", "Credits", 24);
 
     public final String svg;
     public final String title;
