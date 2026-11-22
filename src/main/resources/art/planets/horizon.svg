@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Sector 4 - Event Horizon: tidally torn violet world -->
+  <defs>
+    <radialGradient id="body" cx="0.35" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#e6c8ff"/>
+      <stop offset="0.45" stop-color="#7a3ac0"/>
+      <stop offset="1" stop-color="#12062a"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="0.3" cy="0.28" r="0.85">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.8"/>
+    </radialGradient>
+    <radialGradient id="atmo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.82" stop-color="#c88aff" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#c88aff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#c88aff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="256" cy="256" r="200"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#atmo)"/>
+  
+  <circle cx="256" cy="256" r="200" fill="url(#body)"/>
+  <g><path d="M99 140 Q256 130 413 140" fill="none" stroke="#3a1270" stroke-opacity="0.5" stroke-width="16" stroke-linecap="round"/><path d="M70 200 Q256 210 442 200" fill="none" stroke="#d6b0ff" stroke-opacity="0.25" stroke-width="10" stroke-linecap="round"/><path d="M62 250 Q256 240 450 250" fill="none" stroke="#2a0a5a" stroke-opacity="0.5" stroke-width="22" stroke-linecap="round"/><path d="M67 300 Q256 310 445 300" fill="none" stroke="#b88aff" stroke-opacity="0.25" stroke-width="8" stroke-linecap="round"/><path d="M85 350 Q256 340 427 350" fill="none" stroke="#2a0a5a" stroke-opacity="0.45" stroke-width="16" stroke-linecap="round"/></g>
+  <circle cx="256" cy="256" r="200" fill="url(#shade)"/>
+  <path d="M96 170 C130 100 200 66 270 62" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/>
+  <path d="M330 120 C360 180 360 330 300 420" fill="none" stroke="#ffb0ff" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+</svg>

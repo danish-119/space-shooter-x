@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Boss 1 - IRONCLAD: armoured dreadnought with twin turrets and a prow cannon -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a3a8e"/>
+      <stop offset="0.35" stop-color="#4a2260"/>
+      <stop offset="1" stop-color="#140a20"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1438"/>
+      <stop offset="1" stop-color="#5e2a6e"/>
+    </linearGradient>
+    <radialGradient id="core" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#fff0b0"/>
+      <stop offset="0.65" stop-color="#ff9a2a"/>
+      <stop offset="1" stop-color="#c81e1e"/>
+    </radialGradient>
+    <radialGradient id="turret" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#8e4aa2"/>
+      <stop offset="1" stop-color="#1c0f2a"/>
+    </radialGradient>
+  </defs>
+  <!-- side armour wings -->
+  <path d="M70 40 L14 70 L6 150 L30 196 L70 180 Z" fill="url(#hull)" stroke="#0d0614" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M186 40 L242 70 L250 150 L226 196 L186 180 Z" fill="url(#hull)" stroke="#0d0614" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M18 80 L66 62 M12 112 L68 100 M12 144 L68 140 M24 178 L68 168" stroke="#0d0614" stroke-opacity="0.7" stroke-width="3"/>
+  <path d="M238 80 L190 62 M244 112 L188 100 M244 144 L188 140 M232 178 L188 168" stroke="#0d0614" stroke-opacity="0.7" stroke-width="3"/>
+  <path d="M18 72 L66 48" stroke="#d48ae0" stroke-opacity="0.5" stroke-width="2.5"/>
+  <g stroke="#ff5a3c" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"><path d="M22 128 L40 124 M22 160 L40 156 M234 128 L216 124 M234 160 L216 156"/></g>
+  <g stroke="#ffc08a" stroke-width="1.6" stroke-linecap="round"><path d="M22 128 L40 124 M22 160 L40 156 M234 128 L216 124 M234 160 L216 156"/></g>
+  <!-- engine block (top, facing away from the player) -->
+  <rect x="90" y="6" width="22" height="30" rx="4" fill="#1c0f2a" stroke="#0d0614" stroke-width="3"/>
+  <rect x="144" y="6" width="22" height="30" rx="4" fill="#1c0f2a" stroke="#0d0614" stroke-width="3"/>
+  <rect x="94" y="4" width="14" height="6" fill="#ff9a2a"/><rect x="148" y="4" width="14" height="6" fill="#ff9a2a"/>
+  <!-- main hull -->
+  <path d="M70 26 L186 26 L200 70 L196 190 L160 236 L96 236 L60 190 L56 70 Z" fill="url(#hull)" stroke="#0d0614" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M60 70 L72 30 L184 30" fill="none" stroke="#e0a0ee" stroke-opacity="0.5" stroke-width="2.5"/>
+  <path d="M84 50 L172 50 L180 110 L76 110 Z" fill="url(#deck)" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M66 130 L190 130 M70 168 L186 168" stroke="#0d0614" stroke-opacity="0.7" stroke-width="3"/>
+  <!-- prow cannon -->
+  <path d="M112 196 L144 196 L140 252 L116 252 Z" fill="#1c0f2a" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="118" y="244" width="20" height="8" fill="#ff5a3c"/>
+  <!-- reactor -->
+  <circle cx="128" cy="148" r="30" fill="#ff5a3c" fill-opacity="0.25"/>
+  <circle cx="128" cy="148" r="24" fill="#140a20" stroke="#0d0614" stroke-width="3"/>
+  <circle cx="128" cy="148" r="19" fill="url(#core)">
+    <animate attributeName="opacity" values="0.8;1;0.8" dur="1s"/>
+  </circle>
+  <circle cx="128" cy="148" r="22" fill="none" stroke="#ffb07a" stroke-width="2" stroke-dasharray="5 4"/>
+  <!-- turrets -->
+  <g>
+    <circle cx="98" cy="80" r="20" fill="url(#turret)" stroke="#0d0614" stroke-width="3"/>
+    <rect x="93" y="84" width="10" height="34" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2.5"/>
+    <circle cx="98" cy="80" r="7" fill="#ffb03c"/>
+    <circle cx="158" cy="80" r="20" fill="url(#turret)" stroke="#0d0614" stroke-width="3"/>
+    <rect x="153" y="84" width="10" height="34" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2.5"/>
+    <circle cx="158" cy="80" r="7" fill="#ffb03c"/>
+  </g>
+</svg>

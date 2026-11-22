@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Weapon power pickup (animated: rotating rim, pulsing halo) -->
+  <defs>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8f6bff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8f6bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2d8ff"/>
+      <stop offset="0.55" stop-color="#8f6bff"/>
+      <stop offset="1" stop-color="#4a2bd0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#halo)">
+    <animate attributeName="opacity" values="0.55;1;0.55" dur="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 32 32;360 32 32" dur="2.4s" repeatCount="indefinite"/>
+    <path d="M32 6 L54.5 19 L54.5 45 L32 58 L9.5 45 L9.5 19 Z" fill="none" stroke="#8f6bff" stroke-width="2" stroke-dasharray="7 5"/>
+  </g>
+  <path d="M32 11 L50 21.5 L50 42.5 L32 53 L14 42.5 L14 21.5 Z" fill="#0a0f22" stroke="url(#body)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 14 L47 22.7 L47 30 L17 30 L17 22.7 Z" fill="#ffffff" fill-opacity="0.08"/>
+  <path d="M32 19 L42 29 L36 29 L36 35 L28 35 L28 29 L22 29 Z" fill="#e2d8ff"/><path d="M24 40 L32 34 L40 40 L40 45 L32 39 L24 45 Z" fill="#8f6bff"/>
+</svg>

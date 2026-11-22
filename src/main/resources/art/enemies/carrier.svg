@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Xyrr Carrier: slow hangar ship that launches scouts (animated: bay lights pulse) -->
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#140a20"/>
+      <stop offset="0.45" stop-color="#4a2262"/>
+      <stop offset="1" stop-color="#7e2e6a"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e2c72"/>
+      <stop offset="0.5" stop-color="#36184a"/>
+      <stop offset="1" stop-color="#1c0e28"/>
+    </linearGradient>
+    <linearGradient id="bay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d0614"/>
+      <stop offset="0.6" stop-color="#7a1e2a"/>
+      <stop offset="1" stop-color="#ffb07a"/>
+    </linearGradient>
+  </defs>
+  <path d="M20 14 L108 14 L124 40 L118 94 L96 118 L32 118 L10 94 L4 40 Z" fill="url(#h)" stroke="#0d0614" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M8 40 L22 17 L106 17 L120 40" fill="none" stroke="#d48ae0" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- upper deck -->
+  <path d="M28 22 L100 22 L110 44 L18 44 Z" fill="url(#deck)" stroke="#0d0614" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#ffb03c">
+    <circle cx="34" cy="33" r="3.5"/><circle cx="52" cy="33" r="3.5"/><circle cx="76" cy="33" r="3.5"/><circle cx="94" cy="33" r="3.5"/>
+  </g>
+  <path d="M60 26 L64 20 L68 26 Z" fill="#ff5a3c"/>
+  <!-- side batteries -->
+  <g fill="url(#deck)" stroke="#0d0614" stroke-width="2">
+    <rect x="14" y="54" width="14" height="34" rx="3"/><rect x="100" y="54" width="14" height="34" rx="3"/>
+  </g>
+  <g stroke="#0d0614" stroke-opacity="0.7" stroke-width="1.5"><path d="M14 64 H28 M14 74 H28 M100 64 H114 M100 74 H114"/></g>
+  <rect x="17" y="84" width="8" height="6" fill="#ff5a3c"/><rect x="103" y="84" width="8" height="6" fill="#ff5a3c"/>
+  <!-- hangar bay -->
+  <rect x="36" y="54" width="56" height="50" rx="6" fill="#0d0614" stroke="#0d0614" stroke-width="3"/>
+  <rect x="39" y="57" width="50" height="44" rx="4" fill="url(#bay)">
+    <animate attributeName="opacity" values="0.75;1;0.75" dur="1.6s"/>
+  </rect>
+  <path d="M40 66 H88 M40 76 H88 M40 86 H88" stroke="#0d0614" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M36 104 L92 104" stroke="#ffb07a" stroke-width="2"/>
+  <g fill="#ffe0c8"><circle cx="42" cy="108" r="2"/><circle cx="64" cy="108" r="2"/><circle cx="86" cy="108" r="2"/></g>
+</svg>

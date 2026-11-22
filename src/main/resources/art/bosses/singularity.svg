@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Boss 4 - SINGULARITY: a gravity dreadnought - a forked flagship whose bow claws cradle a captive
+       black hole with a spinning accretion disc (animated) -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a4aa2"/>
+      <stop offset="0.4" stop-color="#3e1c52"/>
+      <stop offset="1" stop-color="#110818"/>
+    </linearGradient>
+    <linearGradient id="claw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a2260"/>
+      <stop offset="1" stop-color="#160a22"/>
+    </linearGradient>
+    <radialGradient id="hole" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000000"/>
+      <stop offset="0.6" stop-color="#05020c"/>
+      <stop offset="0.8" stop-color="#3a0a6a"/>
+      <stop offset="0.92" stop-color="#ffb0ff"/>
+      <stop offset="1" stop-color="#ff5ad0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a2a" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#ff9a2a"/>
+      <stop offset="0.5" stop-color="#fff0c8"/>
+      <stop offset="0.8" stop-color="#c05aff"/>
+      <stop offset="1" stop-color="#7a2aff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- engines -->
+  <g fill="#1c0f2a" stroke="#0d0614" stroke-width="3">
+    <rect x="84" y="6" width="22" height="30" rx="5"/><rect x="117" y="2" width="22" height="34" rx="5"/><rect x="150" y="6" width="22" height="30" rx="5"/>
+  </g>
+  <g fill="#c05aff"><rect x="88" y="4" width="14" height="6"/><rect x="121" y="0" width="14" height="6"/><rect x="154" y="4" width="14" height="6"/></g>
+  <!-- rear hull with swept wings -->
+  <path d="M76 24 L180 24 L246 88 L236 112 L176 100 L164 120 L92 120 L80 100 L20 112 L10 88 Z" fill="url(#hull)" stroke="#0d0614" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M14 88 L78 28 L178 28" fill="none" stroke="#e0a0ee" stroke-opacity="0.5" stroke-width="2.5"/>
+  <path d="M40 92 L84 56 M216 92 L172 56" stroke="#0d0614" stroke-opacity="0.6" stroke-width="3"/>
+  <g stroke="#c05aff" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"><path d="M30 98 L60 92 M226 98 L196 92"/></g>
+  <g stroke="#f0c8ff" stroke-width="1.6" stroke-linecap="round"><path d="M30 98 L60 92 M226 98 L196 92"/></g>
+  <!-- bridge -->
+  <path d="M106 40 L150 40 L156 78 L100 78 Z" fill="#1a0c26" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="114" y="50" width="28" height="9" rx="3" fill="#c05aff"/>
+  <!-- bow claws cradling the hole -->
+  <path d="M92 116 L56 150 L52 214 L80 244 L90 214 L82 162 L108 130 Z" fill="url(#claw)" stroke="#0d0614" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M164 116 L200 150 L204 214 L176 244 L166 214 L174 162 L148 130 Z" fill="url(#claw)" stroke="#0d0614" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#c05aff"><circle cx="70" cy="180" r="4"/><circle cx="186" cy="180" r="4"/><circle cx="78" cy="226" r="3.5"/><circle cx="178" cy="226" r="3.5"/></g>
+  <!-- accretion disc (tilted, spinning) -->
+  <g transform="translate(128 182) scale(1 0.42)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;360" dur="3s"/>
+      <circle r="62" fill="none" stroke="url(#disc)" stroke-width="18"/>
+      <circle r="46" fill="none" stroke="url(#disc)" stroke-width="8" stroke-opacity="0.8"/>
+    </g>
+  </g>
+  <circle cx="128" cy="182" r="36" fill="url(#hole)">
+    <animate attributeName="opacity" values="0.9;1;0.9" dur="1.5s"/>
+  </circle>
+  <circle cx="128" cy="182" r="22" fill="#000000"/>
+  <path d="M68 186 C88 204 168 204 188 186" fill="none" stroke="#ff9a2a" stroke-opacity="0.4" stroke-width="12" stroke-linecap="round"/>
+  <path d="M68 186 C88 204 168 204 188 186" fill="none" stroke="#fff0c8" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Xyrr Scout: light skirmisher, swept blades around a single hunting eye -->
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e1030"/>
+      <stop offset="0.55" stop-color="#5a2160"/>
+      <stop offset="1" stop-color="#b8386e"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8e3d86"/>
+      <stop offset="1" stop-color="#3a1748"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#fff0b0"/>
+      <stop offset="0.65" stop-color="#ff9a2a"/>
+      <stop offset="1" stop-color="#d0201e"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff7a2a" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- blades -->
+  <path d="M48 70 L30 46 L6 20 L28 24 L40 30 Z" fill="url(#h)" stroke="#0d0614" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M48 70 L66 46 L90 20 L68 24 L56 30 Z" fill="url(#h)" stroke="#0d0614" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M10 22 L28 26 L38 32" fill="none" stroke="#e070b0" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M86 22 L68 26 L58 32" fill="none" stroke="#e070b0" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- emissive blade veins (soft + hot core) -->
+  <path d="M16 26 L32 40 L42 52" fill="none" stroke="#ff5a3c" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M16 26 L32 40 L42 52" fill="none" stroke="#ffb07a" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M80 26 L64 40 L54 52" fill="none" stroke="#ff5a3c" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M80 26 L64 40 L54 52" fill="none" stroke="#ffb07a" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- body -->
+  <path d="M48 92 L60 58 L58 30 L48 8 L38 30 L36 58 Z" fill="url(#h)" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 84 L55 58 L54 34 L48 20 L42 34 L41 58 Z" fill="url(#plate)"/>
+  <path d="M42 34 L48 20 L54 34" fill="none" stroke="#f0a0d0" stroke-opacity="0.7" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M43 62 L53 62 M44 70 L52 70" stroke="#0d0614" stroke-opacity="0.7" stroke-width="1.5"/>
+  <!-- thruster nub at the back (top) -->
+  <path d="M44 12 L48 4 L52 12 Z" fill="#ff9a2a"/>
+  <!-- eye -->
+  <circle cx="48" cy="44" r="15" fill="url(#glow)"/>
+  <circle cx="48" cy="44" r="9" fill="url(#eye)" stroke="#0d0614" stroke-width="2.2"/>
+  <ellipse cx="48" cy="46" rx="2.2" ry="4" fill="#2a0a10"/>
+  <circle cx="45" cy="41" r="1.8" fill="#ffffff"/>
+</svg>

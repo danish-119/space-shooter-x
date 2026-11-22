@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Sector 3 - Ion Expanse: electric ice giant -->
+  <defs>
+    <radialGradient id="body" cx="0.35" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#e0fbff"/>
+      <stop offset="0.45" stop-color="#3a9ad8"/>
+      <stop offset="1" stop-color="#06163a"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="0.3" cy="0.28" r="0.85">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.8"/>
+    </radialGradient>
+    <radialGradient id="atmo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.82" stop-color="#7fe4ff" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#7fe4ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7fe4ff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="256" cy="256" r="200"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#atmo)"/>
+  
+  <circle cx="256" cy="256" r="200" fill="url(#body)"/>
+  <g><path d="M107 130 Q256 120 405 130" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="8" stroke-linecap="round"/><path d="M77 180 Q256 190 435 180" fill="none" stroke="#1a5aa8" stroke-opacity="0.5" stroke-width="16" stroke-linecap="round"/><path d="M64 230 Q256 220 448 230" fill="none" stroke="#bff2ff" stroke-opacity="0.3" stroke-width="10" stroke-linecap="round"/><path d="M63 280 Q256 290 449 280" fill="none" stroke="#12408a" stroke-opacity="0.5" stroke-width="20" stroke-linecap="round"/><path d="M76 330 Q256 320 436 330" fill="none" stroke="#9fe8ff" stroke-opacity="0.3" stroke-width="8" stroke-linecap="round"/><path d="M98 370 Q256 380 414 370" fill="none" stroke="#0e2a6a" stroke-opacity="0.5" stroke-width="14" stroke-linecap="round"/></g>
+  <circle cx="256" cy="256" r="200" fill="url(#shade)"/>
+  <path d="M96 170 C130 100 200 66 270 62" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/>
+  <path d="M170 210 L196 236 L184 250 L214 280" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 150 L318 176 L306 186 L330 210" fill="none" stroke="#e0fbff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

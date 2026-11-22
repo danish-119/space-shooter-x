@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Tempest: twin-boom storm ship with an arc coil between the booms -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="{{HULL_LIGHT}}"/>
+      <stop offset="0.5" stop-color="{{HULL}}"/>
+      <stop offset="1" stop-color="{{HULL_DARK}}"/>
+    </linearGradient>
+    <radialGradient id="coil" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="{{GLOW}}"/>
+      <stop offset="1" stop-color="{{GLOW}}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="{{GLOW}}"/>
+      <stop offset="1" stop-color="#0a1a3a"/>
+    </radialGradient>
+  </defs>
+  <!-- booms -->
+  <path d="M30 20 L38 20 L42 64 L40 112 L26 112 L24 64 Z" fill="url(#hull)" stroke="#070b18" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M98 20 L90 20 L86 64 L88 112 L102 112 L104 64 Z" fill="url(#hull)" stroke="#070b18" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="28" y="108" width="10" height="6" rx="2" fill="{{GLOW}}"/>
+  <rect x="90" y="108" width="10" height="6" rx="2" fill="{{GLOW}}"/>
+  <path d="M31 28 L31 60" stroke="{{ACCENT}}" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M97 28 L97 60" stroke="{{ACCENT}}" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- cross struts -->
+  <path d="M40 70 L88 70 L88 80 L40 80 Z" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="2"/>
+  <path d="M40 36 L60 44 L60 50 L40 46 Z" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="2"/>
+  <path d="M88 36 L68 44 L68 50 L88 46 Z" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="2"/>
+  <!-- central pod -->
+  <path d="M64 12 C72 22 74 40 74 60 L72 96 L56 96 L54 60 C54 40 56 22 64 12 Z" fill="url(#hull)" stroke="#070b18" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 28 C69 34 70 46 68 54 L60 54 C58 46 59 34 64 28 Z" fill="url(#glass)" stroke="#070b18" stroke-width="1.8"/>
+  <!-- arc coil -->
+  <circle cx="64" cy="75" r="15" fill="url(#coil)"/>
+  <circle cx="64" cy="75" r="9" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <path d="M44 75 L50 71 L54 78 L58 72" fill="none" stroke="{{ACCENT}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M84 75 L78 71 L74 78 L70 72" fill="none" stroke="{{ACCENT}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

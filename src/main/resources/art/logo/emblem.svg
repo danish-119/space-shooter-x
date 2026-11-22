@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Space Shooter X emblem: a bevelled two-tone X, a chrome interceptor punching through it,
+       an orbit ring and a star flare. Animated: ring turns, thruster and flare pulse. -->
+  <defs>
+    <radialGradient id="disc" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#1f3170"/>
+      <stop offset="0.55" stop-color="#0c1536"/>
+      <stop offset="1" stop-color="#050812"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ef2ff"/>
+      <stop offset="0.5" stop-color="#7a6bff"/>
+      <stop offset="1" stop-color="#ff3d8b"/>
+    </linearGradient>
+    <linearGradient id="xa1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b6fbff"/>
+      <stop offset="0.35" stop-color="#3ef2ff"/>
+      <stop offset="1" stop-color="#1257d6"/>
+    </linearGradient>
+    <linearGradient id="xa2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fa6d6"/>
+      <stop offset="1" stop-color="#0b2f8a"/>
+    </linearGradient>
+    <linearGradient id="xb1" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc2dc"/>
+      <stop offset="0.35" stop-color="#ff3d8b"/>
+      <stop offset="1" stop-color="#7a14c8"/>
+    </linearGradient>
+    <linearGradient id="xb2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c2206a"/>
+      <stop offset="1" stop-color="#4a0f8a"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#d9ecff"/>
+      <stop offset="0.55" stop-color="#8aa6d6"/>
+      <stop offset="1" stop-color="#3a4f86"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#3ef2ff"/>
+      <stop offset="1" stop-color="#06204a"/>
+    </radialGradient>
+    <radialGradient id="flare" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#fff3c4"/>
+      <stop offset="0.55" stop-color="#ffb03c" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.75" stop-color="#3ef2ff" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#3ef2ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3ef2ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="128" cy="128" r="127" fill="url(#halo)"/>
+  <circle cx="128" cy="128" r="110" fill="url(#disc)"/>
+  <!-- star specks -->
+  <g fill="#ffffff">
+    <circle cx="70" cy="70" r="1.5" fill-opacity="0.7"/><circle cx="182" cy="62" r="1.2" fill-opacity="0.6"/>
+    <circle cx="200" cy="150" r="1.6" fill-opacity="0.7"/><circle cx="60" cy="170" r="1.2" fill-opacity="0.5"/>
+    <circle cx="160" cy="196" r="1.3" fill-opacity="0.6"/><circle cx="96" cy="44" r="1" fill-opacity="0.6"/>
+  </g>
+  <!-- rotating segmented orbit -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 128 128;360 128 128" dur="12s"/>
+    <circle cx="128" cy="128" r="110" fill="none" stroke="url(#ring)" stroke-width="7" stroke-dasharray="120 18 40 18"/>
+    <circle cx="128" cy="18" r="5" fill="#ffffff"/>
+  </g>
+  <circle cx="128" cy="128" r="97" fill="none" stroke="#3ef2ff" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="2 6"/>
+
+  <!-- the X: back stroke (magenta) -->
+  <path d="M196 52 L156 52 L60 204 L100 204 Z" fill="url(#xb1)"/>
+  <path d="M156 52 L60 204 L72 204 L162 60 Z" fill="url(#xb2)"/>
+  <path d="M196 52 L156 52 L60 204 L100 204 Z" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round"/>
+  <!-- the X: front stroke (cyan) -->
+  <path d="M60 52 L100 52 L196 204 L156 204 Z" fill="url(#xa1)"/>
+  <path d="M100 52 L196 204 L184 204 L94 60 Z" fill="url(#xa2)"/>
+  <path d="M60 52 L100 52 L196 204 L156 204 Z" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M64 55 L98 55" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M158 55 L192 55" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- speed streaks -->
+  <g stroke-linecap="round">
+    <path d="M108 196 L108 234" stroke="#3ef2ff" stroke-opacity="0.5" stroke-width="3"/>
+    <path d="M148 196 L148 228" stroke="#ff3d8b" stroke-opacity="0.5" stroke-width="3"/>
+    <path d="M128 200 L128 246" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2"/>
+  </g>
+
+  <!-- thruster flare -->
+  <circle cx="128" cy="176" r="30" fill="url(#flare)">
+    <animate attributeName="opacity" values="0.75;1;0.75" dur="0.5s"/>
+  </circle>
+
+  <!-- chrome interceptor -->
+  <path d="M128 30 C134 42 140 66 143 88 L182 118 L184 134 L144 126 L138 156 L118 156 L112 126 L72 134 L74 118 L113 88 C116 66 122 42 128 30 Z"
+        fill="url(#chrome)" stroke="#060a18" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M128 36 L128 60" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M80 126 L110 116 M176 126 L146 116" stroke="#3ef2ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M120 132 L128 124 L136 132" fill="none" stroke="#ff3d8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 64 C134 72 135 92 133 104 L123 104 C121 92 122 72 128 64 Z" fill="url(#glass)" stroke="#060a18" stroke-width="2.5"/>
+  <path d="M125 74 C124 82 124 88 125 94" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M120 156 L128 170 L136 156 Z" fill="#ffffff"/>
+</svg>

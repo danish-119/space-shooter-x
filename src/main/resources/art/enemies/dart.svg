@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Xyrr Dart: suicide diver - a barbed spike with a white-hot warhead -->
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e0f2c"/>
+      <stop offset="0.5" stop-color="#6a2058"/>
+      <stop offset="1" stop-color="#e0404a"/>
+    </linearGradient>
+    <linearGradient id="tip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a2a"/>
+      <stop offset="0.6" stop-color="#fff0b0"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- barbs -->
+  <path d="M40 46 L18 6 L14 24 L22 40 Z" fill="url(#h)" stroke="#0d0614" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M56 46 L78 6 L82 24 L74 40 Z" fill="url(#h)" stroke="#0d0614" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 12 L34 38 M76 12 L62 38" stroke="#ff5a3c" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 12 L34 38 M76 12 L62 38" stroke="#ffb07a" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- spike body -->
+  <path d="M48 94 L58 54 L60 24 L52 10 L48 2 L44 10 L36 24 L38 54 Z" fill="url(#h)" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 12 L48 4 L52 12" fill="none" stroke="#f0a0d0" stroke-opacity="0.6" stroke-width="1.5"/>
+  <path d="M40 30 L56 30 M41 40 L55 40" stroke="#0d0614" stroke-opacity="0.6" stroke-width="1.5"/>
+  <!-- warhead glow -->
+  <path d="M48 92 L55 58 L48 48 L41 58 Z" fill="#ff7a2a" fill-opacity="0.35"/>
+  <path d="M48 88 L53 58 L48 52 L43 58 Z" fill="url(#tip)" stroke="#0d0614" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- sensor -->
+  <circle cx="48" cy="22" r="6" fill="#ff5a3c" fill-opacity="0.35"/>
+  <circle cx="48" cy="22" r="4" fill="#ffc06a" stroke="#0d0614" stroke-width="1.8"/>
+</svg>

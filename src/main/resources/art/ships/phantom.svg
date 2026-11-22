@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Phantom: smooth stealth flying wing -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{{HULL_LIGHT}}"/>
+      <stop offset="0.45" stop-color="{{HULL}}"/>
+      <stop offset="1" stop-color="{{HULL_DARK}}"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.5" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="{{GLOW}}"/>
+      <stop offset="1" stop-color="#0a1a3a"/>
+    </radialGradient>
+  </defs>
+  <!-- flying wing -->
+  <path d="M64 8 C74 30 94 56 122 86 C110 96 96 100 86 104 L78 96 L64 112 L50 96 L42 104 C32 100 18 96 6 86 C34 56 54 30 64 8 Z" fill="url(#hull)" stroke="#070b18" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 14 C70 30 80 46 96 64" fill="none" stroke="url(#sheen)" stroke-width="3"/>
+  <path d="M64 14 C58 30 48 46 32 64" fill="none" stroke="url(#sheen)" stroke-width="3"/>
+  <!-- edge lights -->
+  <path d="M14 86 C30 70 42 58 52 46" fill="none" stroke="{{ACCENT}}" stroke-width="2" stroke-linecap="round"/>
+  <path d="M114 86 C98 70 86 58 76 46" fill="none" stroke="{{ACCENT}}" stroke-width="2" stroke-linecap="round"/>
+  <!-- intakes / engines -->
+  <path d="M46 92 L56 84 L58 98 L50 102 Z" fill="#070b18"/>
+  <path d="M82 92 L72 84 L70 98 L78 102 Z" fill="#070b18"/>
+  <path d="M52 96 L56 92 L57 98 Z" fill="{{GLOW}}"/>
+  <path d="M76 96 L72 92 L71 98 Z" fill="{{GLOW}}"/>
+  <path d="M58 104 L64 110 L70 104 L64 100 Z" fill="{{GLOW}}"/>
+  <!-- canopy -->
+  <path d="M64 34 C70 42 72 54 70 64 L58 64 C56 54 58 42 64 34 Z" fill="url(#glass)" stroke="#070b18" stroke-width="2"/>
+  <path d="M60 72 L64 78 L68 72" fill="none" stroke="{{ACCENT}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

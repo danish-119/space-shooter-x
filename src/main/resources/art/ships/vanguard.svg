@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Vanguard: balanced swept-wing interceptor. Tokens are replaced by the active skin. -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="{{HULL_LIGHT}}"/>
+      <stop offset="0.5" stop-color="{{HULL}}"/>
+      <stop offset="1" stop-color="{{HULL_DARK}}"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{{HULL}}"/>
+      <stop offset="1" stop-color="{{HULL_DARK}}"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="{{GLOW}}"/>
+      <stop offset="1" stop-color="#0a1a3a"/>
+    </radialGradient>
+  </defs>
+  <!-- wings -->
+  <path d="M52 56 L12 92 L10 106 L34 104 L50 94 Z" fill="url(#wing)" stroke="#070b18" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M76 56 L116 92 L118 106 L94 104 L78 94 Z" fill="url(#wing)" stroke="#070b18" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M14 100 L32 99" stroke="{{ACCENT}}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M114 100 L96 99" stroke="{{ACCENT}}" stroke-width="3" stroke-linecap="round"/>
+  <!-- wing cannons -->
+  <rect x="20" y="78" width="5" height="18" rx="2" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="1.5"/>
+  <rect x="103" y="78" width="5" height="18" rx="2" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="1.5"/>
+  <!-- engine pods -->
+  <rect x="42" y="92" width="14" height="24" rx="4" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="2"/>
+  <rect x="72" y="92" width="14" height="24" rx="4" fill="{{HULL_DARK}}" stroke="#070b18" stroke-width="2"/>
+  <rect x="45" y="112" width="8" height="5" rx="2" fill="{{GLOW}}"/>
+  <rect x="75" y="112" width="8" height="5" rx="2" fill="{{GLOW}}"/>
+  <!-- fuselage -->
+  <path d="M64 6 C70 18 76 40 79 60 L83 96 L74 112 L54 112 L45 96 L49 60 C52 40 58 18 64 6 Z" fill="url(#hull)" stroke="#070b18" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 14 L64 30" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+  <!-- accent chevrons -->
+  <path d="M52 78 L64 70 L76 78" fill="none" stroke="{{ACCENT}}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M54 88 L64 81 L74 88" fill="none" stroke="{{ACCENT}}" stroke-opacity="0.6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- cockpit -->
+  <path d="M64 30 C70 36 71 50 69 58 L59 58 C57 50 58 36 64 30 Z" fill="url(#glass)" stroke="#070b18" stroke-width="2"/>
+  <path d="M62 38 C61 44 61 48 62 52" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>

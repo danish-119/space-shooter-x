@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Sector 5 - The Rift: shattered magma planet -->
+  <defs>
+    <radialGradient id="body" cx="0.35" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffd0a0"/>
+      <stop offset="0.45" stop-color="#7a2a2a"/>
+      <stop offset="1" stop-color="#120608"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="0.3" cy="0.28" r="0.85">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.8"/>
+    </radialGradient>
+    <radialGradient id="atmo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.82" stop-color="#ff7a2a" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#ff7a2a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="256" cy="256" r="200"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#atmo)"/>
+  
+  <circle cx="256" cy="256" r="200" fill="url(#body)"/>
+  <g><path d="M81 170 Q256 160 431 170" fill="none" stroke="#3a0a10" stroke-opacity="0.5" stroke-width="16" stroke-linecap="round"/><path d="M63 240 Q256 250 449 240" fill="none" stroke="#ff9a5a" stroke-opacity="0.2" stroke-width="8" stroke-linecap="round"/><path d="M67 300 Q256 290 445 300" fill="none" stroke="#2a060a" stroke-opacity="0.5" stroke-width="18" stroke-linecap="round"/><path d="M85 350 Q256 360 427 350" fill="none" stroke="#ff8a4a" stroke-opacity="0.2" stroke-width="8" stroke-linecap="round"/></g>
+  <circle cx="256" cy="256" r="200" fill="url(#shade)"/>
+  <path d="M96 170 C130 100 200 66 270 62" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M140 180 L200 230 L190 280 L250 310 L300 380" stroke="#ff7a2a" stroke-width="12" stroke-opacity="0.5"/><path d="M140 180 L200 230 L190 280 L250 310 L300 380" stroke="#fff0c8" stroke-width="3"/><path d="M250 120 L270 200 L330 230 L360 300" stroke="#ff7a2a" stroke-width="10" stroke-opacity="0.5"/><path d="M250 120 L270 200 L330 230 L360 300" stroke="#ffe0a0" stroke-width="2.5"/></g><g fill="#3a1a1a" stroke="#120608" stroke-width="3"><path d="M420 120 L446 110 L456 132 L436 146 Z"/><path d="M450 180 L466 176 L470 190 L456 196 Z"/><path d="M410 90 L420 84 L426 94 L416 98 Z"/></g>
+</svg>

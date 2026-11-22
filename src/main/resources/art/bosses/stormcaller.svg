@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Boss 3 - STORMCALLER: a storm battlecruiser - long armoured hull, tesla-coil pylons on swept wings,
+       twin beam lances at the bow and an arcing storm core amidships (animated) -->
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a5ac0"/>
+      <stop offset="0.4" stop-color="#352466"/>
+      <stop offset="1" stop-color="#0e0a24"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1440"/>
+      <stop offset="1" stop-color="#4a3a90"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#d6f6ff"/>
+      <stop offset="0.65" stop-color="#5ad0ff"/>
+      <stop offset="1" stop-color="#1a3cb0"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5ad0ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5ad0ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coil" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e6f8ff"/>
+      <stop offset="1" stop-color="#3a5ab8"/>
+    </linearGradient>
+  </defs>
+  <!-- engines -->
+  <g fill="#120c2c" stroke="#0d0614" stroke-width="3">
+    <rect x="96" y="4" width="20" height="30" rx="5"/><rect x="140" y="4" width="20" height="30" rx="5"/>
+  </g>
+  <rect x="100" y="2" width="12" height="6" fill="#7fd4ff"/><rect x="144" y="2" width="12" height="6" fill="#7fd4ff"/>
+  <!-- swept wings -->
+  <path d="M88 70 L10 128 L18 160 L92 140 Z" fill="url(#wing)" stroke="#0d0614" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M168 70 L246 128 L238 160 L164 140 Z" fill="url(#wing)" stroke="#0d0614" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M16 130 L86 80 M240 130 L170 80" stroke="#a48aff" stroke-opacity="0.55" stroke-width="2"/>
+  <!-- coil pylons on the wing tips -->
+  <g>
+    <rect x="18" y="104" width="20" height="44" rx="5" fill="url(#coil)" stroke="#0d0614" stroke-width="3"/>
+    <rect x="218" y="104" width="20" height="44" rx="5" fill="url(#coil)" stroke="#0d0614" stroke-width="3"/>
+    <g stroke="#0d0614" stroke-width="2"><path d="M18 114 H38 M18 124 H38 M18 134 H38 M218 114 H238 M218 124 H238 M218 134 H238"/></g>
+    <circle cx="28" cy="98" r="9" fill="url(#aura)"><animate attributeName="opacity" values="0.3;1;0.3" dur="0.5s"/></circle>
+    <circle cx="228" cy="98" r="9" fill="url(#aura)"><animate attributeName="opacity" values="1;0.3;1" dur="0.5s"/></circle>
+    <circle cx="28" cy="98" r="4" fill="#ffffff"/><circle cx="228" cy="98" r="4" fill="#ffffff"/>
+  </g>
+  <!-- main hull -->
+  <path d="M100 20 L156 20 L176 60 L178 170 L160 214 L96 214 L78 170 L80 60 Z" fill="url(#hull)" stroke="#0d0614" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M82 60 L102 24 L154 24" fill="none" stroke="#c8b6ff" stroke-opacity="0.5" stroke-width="2.5"/>
+  <path d="M82 92 L174 92 M80 170 L176 170" stroke="#0d0614" stroke-opacity="0.65" stroke-width="3"/>
+  <g stroke="#5ad0ff" stroke-opacity="0.4" stroke-width="5" stroke-linecap="round"><path d="M92 106 L92 156 M164 106 L164 156"/></g>
+  <g stroke="#d6f6ff" stroke-width="1.6" stroke-linecap="round"><path d="M92 106 L92 156 M164 106 L164 156"/></g>
+  <!-- bridge -->
+  <path d="M110 40 L146 40 L150 70 L106 70 Z" fill="#1a1440" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="116" y="50" width="24" height="8" rx="3" fill="#7fd4ff"/>
+  <!-- storm core -->
+  <circle cx="128" cy="130" r="40" fill="url(#aura)"><animate attributeName="opacity" values="0.6;1;0.6" dur="0.9s"/></circle>
+  <circle cx="128" cy="130" r="27" fill="#0e0a24" stroke="#0d0614" stroke-width="4"/>
+  <circle cx="128" cy="130" r="21" fill="url(#eye)"/>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 128 130;360 128 130" dur="0.9s"/>
+    <circle cx="128" cy="130" r="25" fill="none" stroke="#d6f6ff" stroke-width="2" stroke-dasharray="10 6"/>
+  </g>
+  <path d="M112 130 L121 123 L127 134 L136 124 L144 130" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <animate attributeName="opacity" values="1;0.2;1;0.6;1" dur="0.9s"/>
+  </path>
+  <!-- twin beam lances -->
+  <path d="M96 200 L88 250 L106 250 L112 206 Z" fill="#120c2c" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M160 200 L168 250 L150 250 L144 206 Z" fill="#120c2c" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="90" y="244" width="14" height="6" fill="#5ad0ff"/><rect x="152" y="244" width="14" height="6" fill="#5ad0ff"/>
+</svg>

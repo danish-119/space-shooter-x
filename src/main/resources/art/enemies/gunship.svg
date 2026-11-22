@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Xyrr Gunship: heavy armoured attack ship - broad stub wings, triple nose cannon, reactor spine -->
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a4a9e"/>
+      <stop offset="0.45" stop-color="#4a2260"/>
+      <stop offset="1" stop-color="#160a22"/>
+    </linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1238"/>
+      <stop offset="1" stop-color="#7a2a62"/>
+    </linearGradient>
+    <radialGradient id="core" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#fff0b0"/>
+      <stop offset="0.7" stop-color="#ff9a2a"/>
+      <stop offset="1" stop-color="#c81e1e"/>
+    </radialGradient>
+  </defs>
+  <!-- engines (rear = top) -->
+  <rect x="30" y="2" width="12" height="16" rx="3" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <rect x="54" y="2" width="12" height="16" rx="3" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <rect x="32" y="1" width="8" height="4" fill="#ff9a2a"/><rect x="56" y="1" width="8" height="4" fill="#ff9a2a"/>
+  <!-- stub wings with pods -->
+  <path d="M30 24 L4 40 L4 60 L14 66 L30 58 Z" fill="url(#w)" stroke="#0d0614" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M66 24 L92 40 L92 60 L82 66 L66 58 Z" fill="url(#w)" stroke="#0d0614" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M6 42 L28 28 M90 42 L68 28" stroke="#d48ae0" stroke-opacity="0.5" stroke-width="1.5"/>
+  <rect x="7" y="50" width="9" height="22" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <rect x="80" y="50" width="9" height="22" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <rect x="9" y="68" width="5" height="4" fill="#ff5a3c"/><rect x="82" y="68" width="5" height="4" fill="#ff5a3c"/>
+  <path d="M10 46 L24 40 M86 46 L72 40" stroke="#ff5a3c" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 46 L24 40 M86 46 L72 40" stroke="#ffc08a" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- triple cannon -->
+  <rect x="35" y="66" width="7" height="22" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <rect x="44.5" y="70" width="7" height="24" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <rect x="54" y="66" width="7" height="22" rx="2" fill="#1c0f2a" stroke="#0d0614" stroke-width="2"/>
+  <g fill="#ff5a3c"><rect x="36" y="84" width="5" height="4"/><rect x="45.5" y="90" width="5" height="4"/><rect x="55" y="84" width="5" height="4"/></g>
+  <!-- armoured fuselage -->
+  <path d="M34 12 L62 12 L70 30 L68 62 L58 74 L38 74 L28 62 L26 30 Z" fill="url(#h)" stroke="#0d0614" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 30 L35 15 L61 15" fill="none" stroke="#e0a0ee" stroke-opacity="0.55" stroke-width="1.8"/>
+  <path d="M30 34 L66 34 M30 56 L66 56" stroke="#0d0614" stroke-opacity="0.6" stroke-width="1.8"/>
+  <!-- reactor window + cockpit slit -->
+  <circle cx="48" cy="45" r="12" fill="#ff5a3c" fill-opacity="0.3"/>
+  <circle cx="48" cy="45" r="9" fill="url(#core)" stroke="#0d0614" stroke-width="2"/>
+  <circle cx="45.5" cy="42.5" r="2" fill="#ffffff"/>
+  <path d="M40 64 L56 64 L53 70 L43 70 Z" fill="#ffb07a" stroke="#0d0614" stroke-width="1.5"/>
+</svg>
