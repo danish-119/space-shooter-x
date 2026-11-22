@@ -21,7 +21,9 @@ public final class Main {
         // leaves the slow software renderer. OpenGL is accelerated on far more of them. "Compatibility" in the
         // settings (or -Dssx.renderer=software) keeps the default pipeline for drivers where OpenGL misbehaves.
         String renderer = System.getProperty("ssx.renderer", com.spaceshooterx.save.Settings.load().renderer.name());
-        if (renderer.equalsIgnoreCase("OPENGL") && System.getProperty("sun.java2d.opengl") == null) {
+        // Only Windows needs this: macOS already defaults to Metal and Linux to the accelerated XRender pipeline.
+        boolean windows = System.getProperty("os.name", "").toLowerCase().contains("win");
+        if (windows && renderer.equalsIgnoreCase("OPENGL") && System.getProperty("sun.java2d.opengl") == null) {
             System.setProperty("sun.java2d.opengl", "true");
         }
     }
