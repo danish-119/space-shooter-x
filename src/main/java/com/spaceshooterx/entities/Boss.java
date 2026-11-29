@@ -33,7 +33,7 @@ public final class Boss {
     public double t;
     private double moveT;
     private boolean entering = true;
-    private double invuln = 3.4;
+    private double invuln;
     private int attack;
     private double attackT, pauseT = 1.0, fireT, fireT2;
     private double spin;
@@ -75,7 +75,11 @@ public final class Boss {
         return false;
     }
 
-    public boolean invulnerable() { return entering || invuln > 0 || dying || shielded(); }
+    /**
+     * True while shots only spark off the hull. A boss becomes hittable as soon as it is nearly in position on screen
+     * (the last stretch of its entrance), so the player is never firing into something that cannot be hurt for long.
+     */
+    public boolean invulnerable() { return (entering && y < homeY - 70) || invuln > 0 || dying || shielded(); }
 
     public boolean entering() { return entering; }
 

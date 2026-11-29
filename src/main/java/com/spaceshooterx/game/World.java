@@ -577,7 +577,8 @@ public final class World {
                         if (!consume(b, n.id)) break;
                     }
                 }
-                if (b.alive && !boss.entering() && boss.hits(b.x, b.y, b.radius) && !b.alreadyHit(-1)) {
+                // shots always meet the boss: while it cannot be hurt they spark off the armour instead of passing through
+                if (b.alive && boss.hits(b.x, b.y, b.radius) && !b.alreadyHit(-1)) {
                     if (boss.invulnerable()) {
                         particles.impact(b.x, b.y, new Color(200, 200, 255));
                         if (hitSoundCooldown <= 0) { SoundManager.playAt(Sfx.HIT_ARMOR, b.x); hitSoundCooldown = 0.08; }
