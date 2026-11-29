@@ -1,80 +1,149 @@
-# Space Shooter X - Technical Documentation & README
+<div align="center">
 
-**Space Shooter X** is a high-performance 2D arcade-style space shooter developed in Java. The engine emphasizes smooth 60 FPS gameplay, dynamic difficulty scaling, and a sophisticated modular bullet pattern system.
+# Space Shooter X — Galactic Defense
 
----
+**A fast, polished arcade space shooter for Windows, built in pure Java with zero external libraries.**
 
-## 🎮 Game Overview
-Players command a customizable starship against waves of enemies and environmental hazards. The core gameplay loop focuses on high-speed combat, score-based progression, and tactical switching between unlocked firing patterns.
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20.exe-3ef2ff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/danish-119/space-shooter-x/releases/latest)
+&nbsp;
+![Java 25](https://img.shields.io/badge/Java-25-ff3d8b?style=for-the-badge&logo=openjdk&logoColor=white)
+&nbsp;
+![No dependencies](https://img.shields.io/badge/dependencies-none-8f6bff?style=for-the-badge)
 
-### Key Features
-* **Dynamic Difficulty System**: Automatically scales enemy spawn rates, health, damage, and projectile speed across three tiers: EASY, NORMAL, and HARD.
-* **Modular Bullet Patterns**: Instead of fixed weapon types, the player unlocks up to 8 distinct geometric firing patterns (Single, Triangle, Arrow, Diamond, Pentagon, Cross, Inverse Triangle, Hexagon) based on their current level.
-* **Procedural Visual Effects**: Features a custom particle engine for explosions, muzzle flashes, and engine trails, alongside screen-space effects like camera shake and damage flashes.
-* **Real-time Radar**: A functional HUD-integrated radar that tracks enemy positions relative to the player's ship.
-* **Adaptive Audio**: Procedurally manages engine hums, combat sound effects, and UI feedback through a centralized Sound Manager.
+![Main menu](docs/screenshots/main-menu.png)
 
----
+</div>
 
-## 🏗️ Technical Architecture
+Every piece of art is an original SVG drawn for the game, every sound effect and music track is synthesised in code,
+and it runs at a locked 60 fps on the GPU-accelerated Java2D pipeline (with a 30 fps mode for low-end laptops).
 
-### Core Systems (`com.spaceshooterx.core`)
-* **ShootingGame.java**: The primary engine containing the 60 FPS game loop, collision detection, and multi-layered rendering pipeline.
-* **GameConfig.java**: Centralized configuration for all constants, including screen dimensions ($1200 \times 800$), entity speeds, and scoring tiers.
-* **Difficulty.java**: Manages game balancing, defining multipliers for enemy stats and power-up durations.
+## Download and play
 
-### Entity Framework (`com.spaceshooterx.entities`)
-* **Player.java**: Handles physics-based movement (acceleration/deceleration), invulnerability states, and the firing pattern logic.
-* **Enemy.java**: Provides the base AI for hostiles, supporting various movement patterns like Sinusoidal, Zigzag, and Circular.
-* **Bullet/EnemyBullet**: Distinct projectile classes for the player and AI, supporting custom damage values and visibility tracking.
+1. Go to the **[latest release](https://github.com/danish-119/space-shooter-x/releases/latest)** and download
+   `Space-Shooter-X-<version>-windows.zip`.
+2. Extract the zip anywhere (for example your Desktop).
+3. Open the `Space Shooter X` folder and double-click **`Space Shooter X.exe`**.
 
----
+Java is bundled inside the app: there is nothing else to install. If Windows SmartScreen shows a warning for an
+unknown publisher, choose **More info → Run anyway**.
 
-## 🛠️ Controls & Mechanics
+## Screenshots
 
-### Movement & Combat
-* **Move**: Arrow Keys or WASD.
-* **Primary Fire**: Spacebar (Hold for continuous fire).
-* **Switch Patterns**: Number keys **1–8** (Unlocks progressively as you level up).
-* **Pause**: P or Escape.
+| | |
+| --- | --- |
+| ![Gameplay](docs/screenshots/gameplay.png) | ![Boss fight](docs/screenshots/boss.png) |
+| ![Campaign map](docs/screenshots/campaign.png) | ![Hangar](docs/screenshots/hangar.png) |
+| ![Shop](docs/screenshots/shop.png) | ![Mission results](docs/screenshots/results.png) |
 
-### Pattern System
-Each pattern distributes the ship's total damage across its projectiles. While higher patterns provide wider coverage, the damage is split among more bullets, requiring players to choose the right pattern for the situation (e.g., Single for bosses, Hexagon for crowds).
+## Features
 
-### Power-Ups
-* **Heart (H)**: Restores player health.
-* **Shield (S)**: Grants temporary protection against one-hit damage.
-* **Rapid Fire (RF)**: Halves the weapon cooldown duration.
-* **Spread Shot (SP)**: Temporarily activates the widest possible firing pattern.
-* **Pattern Upgrade (PU)**: Permanently increases the player's pattern level for the current session.
+- **Campaign** — 5 sectors × 4 stages (20 missions), each sector ending in a multi-phase boss fight.
+  Every stage awards up to 3 stars: clear it, finish with 50%+ hull, and beat its own objective.
+- **Survival** — endless escalating waves through every sector, a boss every 5th wave and a local top-10 leaderboard.
+- **8 enemy classes** with distinct behaviour: formation scouts, strafing raiders, fan-firing gunships, diving darts,
+  mine-laying bombers, beam-charging lancers, scout carriers and shield-projecting wardens.
+- **5 bosses** — Ironclad, Hive Queen, Stormcaller, Singularity and the Omega Core — each with three escalating phases.
+- **Sector hazards** — asteroid fields, minefields, ion storms and gravity wells.
+- **6 ships**, each with its own stats and special ability (Overdrive, Phase Dash, Aegis, Chrono Field, EMP, Nova Burst).
+- **4 primary weapons** (Pulse Laser, Scatter Cannon, Plasma Lance, Seeker Swarm) with 5 in-run power levels and 5 shop levels,
+  plus an auto-firing missile pod and screen-clearing Nova bombs.
+- **Shop** — ships, weapons, 9 upgradable ship systems and 8 paint schemes. Every purchase changes gameplay or looks,
+  with exact before → after stats shown before you buy.
+- **Progression** — credits, pilot levels, 28 achievements, lifetime statistics and records.
+- **Feel** — animated menus and screen transitions, real loading screens, a HUD that reacts to everything
+  (score punches, multiplier bursts, damage shakes, ability-ready flashes), combo multiplier up to ×8, hit-stop,
+  screen shake, particles, enemy warp-ins and banking, boss warnings and death sequences, and an animated mission debrief.
+- **Sound** — 48 synthesised effects with stereo panning and six original music tracks (menu, two battle themes,
+  boss theme, victory and defeat), all generated by the game itself.
+- **Settings** — master/music/SFX volume, fullscreen, graphics quality, 60 or 30 fps, FPS counter, difficulty
+  (Cadet → Ace), auto-fire, mouse steering, screen shake strength, reduced flashing, damage numbers,
+  high-contrast enemy bullets, controller vibration and full key rebinding. Everything is saved automatically.
+- **Controller support** — Xbox-style controllers (and PlayStation/other pads through Steam Input or DS4Windows)
+  with analog movement, rumble, hot-plugging and on-screen button prompts that switch automatically.
+- **Runs on modest hardware** — the first mission measures performance and lowers quality automatically if needed.
 
----
+## Controls (default, rebindable)
 
-## 🚀 Installation & Running
+| Action | Keys | Controller |
+| --- | --- | --- |
+| Move | WASD / Arrow keys | Left stick / D-pad |
+| Fire | Space / J (or enable auto-fire) | A / RT |
+| Precision mode (slow + visible hitbox) | Shift | LT |
+| Special ability | E / K | RB / X |
+| Nova bomb | Q / L | LB / Y |
+| Pause | Esc / P | Start / View |
+| Fullscreen | F11 or Alt+Enter | |
 
-### Prerequisites
-* **Java**: JDK 11 or higher.
+Menus work with the keyboard (arrows, Enter, Esc, Q/E for tabs), the mouse, or a controller (D-pad / stick, A select,
+B back, LB/RB tabs). Controllers can be plugged in at any time. Mouse steering is available in **Settings → Gameplay**.
 
-### Compilation
-From the project root:
-```bash
-javac -d bin -cp src/main/java src/main/java/com/spaceshooterx/core/Main.java
+## Requirements
+
+### To play (release build)
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| OS | Windows 10 64-bit | Windows 11 64-bit |
+| CPU | Dual-core 2 GHz | Quad-core |
+| Memory | 4 GB RAM | 8 GB RAM |
+| Graphics | Any GPU with OpenGL 2.0 drivers (integrated is fine; a Compatibility renderer covers the rest) | Any recent integrated or dedicated GPU |
+| Display | 1280 × 720 | 1920 × 1080 or higher |
+| Storage | 200 MB free | |
+| Input | Keyboard | Keyboard or Xbox-style controller (mouse optional) |
+
+No Java installation needed: the runtime is bundled with the game. On older or low-end laptops, set
+**Settings → Display → Graphics Quality: Low** and **Frame Rate: 30 FPS** (the game also does this automatically
+if it detects the machine struggling).
+
+### To build from source
+
+- JDK 25 or newer (found via `JAVA_HOME`, the `PATH` or the standard install folders)
+- Windows PowerShell 5.1+ (for `make.ps1`)
+- No other tools or libraries: there are no third-party dependencies
+
+## Build from source
+
+All tasks are in one PowerShell script:
+
+```powershell
+./make.ps1 run       # build and play
+./make.ps1 test      # automated checks: art, audio, saves, economy, every stage played by an autopilot, UI fuzzing
+./make.ps1 shots     # render every screen to build/shots/*.png
+./make.ps1 bench     # measure frame time in the heaviest boss fight
+./make.ps1 package   # standalone Windows app + zip in build/ (uses jpackage)
 ```
 
-### Execution
-```bash
-java -cp "bin;src/main/resources" com.spaceshooterx.core.Main
+## Project layout
+
+```
+src/main/java/com/spaceshooterx/
+  core/       entry point, constants, difficulty
+  engine/     window + 60 Hz game loop, input, screen stack and transitions
+  gfx/        SVG renderer, asset cache, theme, drawing kit, backdrops, bullet art
+  audio/      software mixer, synthesised sound effects, procedural music composer
+  data/       ships, weapons, upgrades, skins, enemies, bosses, sectors, stages, achievements
+  game/       the mission simulation (World), wave director, loadout, results
+  entities/   player, enemies, bosses, bullets, hazards and pickups
+  effects/    particles, floating text, screen shake / flash / hit-stop
+  ui/         widgets: buttons, sliders, toggles, choices, key binding, tabs
+  screens/    boot, loading, main menu, campaign, hangar, shop, settings, achievements, records, manual,
+              play + HUD, pause, results
+  save/       crash-safe storage, profile, settings
+src/main/resources/
+  art/        all SVG artwork (logo, ships, enemies, bosses, pickups, hazards, icons, planets, backdrops)
+  fonts/      Audiowide and Rajdhani (SIL Open Font License)
+src/dev/java/  self-test, screenshot, benchmark and fullscreen checks
+docs/          screenshots and the original design document
 ```
 
----
+Saves live in `%APPDATA%\SpaceShooterX` (a backup copy is kept and restored automatically if a save is damaged).
 
-## 📊 Game Statistics
-| Feature | Implementation Detail |
-| :--- | :--- |
-| **Target FPS** | 60 FPS |
-| **Max Enemies** | 5–10 (Difficulty dependent) |
-| **Max Level** | Infinite (Difficulty caps at Level 20+) |
-| **Screen Resolution** | $1200 \times 800$ pixels |
-| **Score System** | Base 25 points per enemy with combo multipliers |
+## Credits
 
-*© 2026 Space Shooter X - Advanced 2D Game Development*
+Design, code, art, music and sound: **Muhammad Danish**
+
+- Email: [mdanish.software.dev@gmail.com](mailto:mdanish.software.dev@gmail.com)
+- LinkedIn: [linkedin.com/in/danish-119gb](https://www.linkedin.com/in/danish-119gb/)
+- GitHub: [github.com/danish-119](https://github.com/danish-119)
+
+Fonts: Audiowide by Astigmatic, Rajdhani by Indian Type Foundry (SIL Open Font License 1.1).
