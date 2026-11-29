@@ -2,13 +2,15 @@
 
 # Space Shooter X — Galactic Defense
 
-**A fast, polished arcade space shooter for Windows, built in pure Java with zero external libraries.**
+**A fast, polished arcade space shooter for Windows, macOS and Linux, built in pure Java with zero external libraries.**
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20.exe-3ef2ff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/danish-119/space-shooter-x/releases/latest)
+[![Download](https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux-3ef2ff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/danish-119/space-shooter-x/releases/latest)
 &nbsp;
 ![Java 25](https://img.shields.io/badge/Java-25-ff3d8b?style=for-the-badge&logo=openjdk&logoColor=white)
 &nbsp;
 ![No dependencies](https://img.shields.io/badge/dependencies-none-8f6bff?style=for-the-badge)
+&nbsp;
+[![License: MIT](https://img.shields.io/badge/license-MIT-4dff9a?style=for-the-badge)](LICENSE)
 
 ![Main menu](docs/screenshots/main-menu.png)
 
@@ -19,13 +21,24 @@ and it runs at a locked 60 fps on the GPU-accelerated Java2D pipeline (with a 30
 
 ## Download and play
 
-1. Go to the **[latest release](https://github.com/danish-119/space-shooter-x/releases/latest)** and download
-   `Space-Shooter-X-<version>-windows.zip`.
-2. Extract the zip anywhere (for example your Desktop).
-3. Open the `Space Shooter X` folder and double-click **`Space Shooter X.exe`**.
+Get the file for your system from the **[latest release](https://github.com/danish-119/space-shooter-x/releases/latest)**.
+Java is bundled inside every download: there is nothing else to install.
 
-Java is bundled inside the app: there is nothing else to install. If Windows SmartScreen shows a warning for an
-unknown publisher, choose **More info → Run anyway**.
+**Windows** — `Space-Shooter-X-<version>-windows.zip`
+1. Extract the zip anywhere (for example your Desktop).
+2. Open the `Space Shooter X` folder and double-click **`Space Shooter X.exe`**.
+3. If SmartScreen warns about an unknown publisher, choose **More info → Run anyway**.
+
+**macOS** (Apple silicon) — `Space-Shooter-X-<version>-macos.dmg`
+1. Open the `.dmg` and drag **Space Shooter X** into Applications.
+2. The app is not notarised, so the first time right-click it and choose **Open**, or allow it under
+   **System Settings → Privacy & Security → Open Anyway**.
+
+**Linux** (x86-64) — `Space-Shooter-X-<version>-linux.tar.gz`
+```sh
+tar -xzf Space-Shooter-X-*-linux.tar.gz
+"./Space Shooter X/bin/Space Shooter X"
+```
 
 ## Screenshots
 
@@ -58,8 +71,8 @@ unknown publisher, choose **More info → Run anyway**.
 - **Settings** — master/music/SFX volume, fullscreen, graphics quality, 60 or 30 fps, FPS counter, difficulty
   (Cadet → Ace), auto-fire, mouse steering, screen shake strength, reduced flashing, damage numbers,
   high-contrast enemy bullets, controller vibration and full key rebinding. Everything is saved automatically.
-- **Controller support** — Xbox-style controllers (and PlayStation/other pads through Steam Input or DS4Windows)
-  with analog movement, rumble, hot-plugging and on-screen button prompts that switch automatically.
+- **Controller support (Windows)** — Xbox-style controllers (and PlayStation/other pads through Steam Input or
+  DS4Windows) with analog movement, rumble, hot-plugging and on-screen button prompts that switch automatically.
 - **Runs on modest hardware** — the first mission measures performance and lowers quality automatically if needed.
 
 ## Controls (default, rebindable)
@@ -83,13 +96,13 @@ B back, LB/RB tabs). Controllers can be plugged in at any time. Mouse steering i
 
 | | Minimum | Recommended |
 | --- | --- | --- |
-| OS | Windows 10 64-bit | Windows 11 64-bit |
+| OS | Windows 10 64-bit, macOS 12 on Apple silicon, or 64-bit Linux with a desktop | Windows 11, recent macOS or Linux |
 | CPU | Dual-core 2 GHz | Quad-core |
 | Memory | 4 GB RAM | 8 GB RAM |
 | Graphics | Any GPU with OpenGL 2.0 drivers (integrated is fine; a Compatibility renderer covers the rest) | Any recent integrated or dedicated GPU |
 | Display | 1280 × 720 | 1920 × 1080 or higher |
 | Storage | 200 MB free | |
-| Input | Keyboard | Keyboard or Xbox-style controller (mouse optional) |
+| Input | Keyboard | Keyboard, or an Xbox-style controller on Windows (mouse optional) |
 
 No Java installation needed: the runtime is bundled with the game. On older or low-end laptops, set
 **Settings → Display → Graphics Quality: Low** and **Frame Rate: 30 FPS** (the game also does this automatically
@@ -98,7 +111,7 @@ if it detects the machine struggling).
 ### To build from source
 
 - JDK 25 or newer (found via `JAVA_HOME`, the `PATH` or the standard install folders)
-- Windows PowerShell 5.1+ (for `make.ps1`)
+- PowerShell to run `make.ps1`: Windows PowerShell 5.1+, or PowerShell 7 (`pwsh`) on macOS and Linux
 - No other tools or libraries: there are no third-party dependencies
 
 ## Build from source
@@ -110,8 +123,12 @@ All tasks are in one PowerShell script:
 ./make.ps1 test      # automated checks: art, audio, saves, economy, every stage played by an autopilot, UI fuzzing
 ./make.ps1 shots     # render every screen to build/shots/*.png
 ./make.ps1 bench     # measure frame time in the heaviest boss fight
-./make.ps1 package   # standalone Windows app + zip in build/ (uses jpackage)
+./make.ps1 package   # standalone app for this OS with Java bundled (Windows .zip, macOS .dmg, Linux .tar.gz)
 ```
+
+`jpackage` can only build for the system it runs on, so the release downloads for all three are built by GitHub
+Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)): every push is tested on Windows, macOS
+and Linux, and pushing a `v*` tag publishes a release with the three downloads attached.
 
 ## Project layout
 
@@ -147,3 +164,8 @@ Design, code, art, music and sound: **Muhammad Danish**
 - GitHub: [github.com/danish-119](https://github.com/danish-119)
 
 Fonts: Audiowide by Astigmatic, Rajdhani by Indian Type Foundry (SIL Open Font License 1.1).
+
+## License
+
+The code, art, sound and music are released under the [MIT License](LICENSE) © 2026 Muhammad Danish.
+The bundled fonts keep their own SIL Open Font License; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
