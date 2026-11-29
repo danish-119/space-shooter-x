@@ -111,6 +111,8 @@ switch ($Task) {
         if (Test-Path $pkgIn) { Remove-Item -Recurse -Force $pkgIn }
         New-Item -ItemType Directory -Force $pkgIn | Out-Null
         Copy-Item $Jar $pkgIn
+        # licenses travel with the app (jpackage copies everything in --input into the app folder)
+        Copy-Item (Join-Path $Root "LICENSE"), (Join-Path $Root "THIRD-PARTY-NOTICES.md") $pkgIn
         $iconExt = if ($OnWindows) { "ico" } elseif ($OnMac) { "icns" } else { "png" }
         $icon = Join-Path $Build "icon/app.$iconExt"
         Invoke-Checked $Java @("-Djava.awt.headless=true", "-cp", $Classes, "com.spaceshooterx.gfx.IconExport", $icon)
